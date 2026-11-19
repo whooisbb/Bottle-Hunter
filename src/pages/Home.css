@@ -1,0 +1,66 @@
+.bh-hero-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.bh-points-value {
+  transform-origin: left center;
+}
+
+.bh-points-value.is-celebrating {
+  animation: bh-points-pop 0.7s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.bh-points-burst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: 20px;
+}
+
+.bh-points-burst span {
+  position: absolute;
+  left: 32%;
+  top: 62%;
+  font-size: 20px;
+  opacity: 0;
+  animation: bh-points-float 1.6s ease-out forwards;
+  animation-delay: calc(var(--i) * 65ms);
+}
+
+@keyframes bh-points-pop {
+  0% {
+    transform: scale(1);
+    text-shadow: none;
+  }
+  40% {
+    transform: scale(1.12);
+    text-shadow: 0 0 18px rgba(255, 255, 255, 0.75);
+  }
+  100% {
+    transform: scale(1);
+    text-shadow: none;
+  }
+}
+
+@keyframes bh-points-float {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.5) rotate(0deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--x)), -150px) scale(1.15) rotate(var(--r));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bh-points-value.is-celebrating,
+  .bh-points-burst span {
+    animation: none;
+  }
+}

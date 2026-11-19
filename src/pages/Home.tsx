@@ -17,7 +17,6 @@ import {
   IonToolbar,
 } from '@ionic/react';
 import {
-  arrowForwardOutline,
   bicycleOutline,
   cubeOutline,
   heartOutline,
@@ -28,13 +27,34 @@ import {
   walletOutline,
 } from 'ionicons/icons';
 import { QRCodeSVG } from 'qrcode.react';
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+
+import RewardProgress from '../components/RewardProgress';
 import { useApp } from '../context/AppContext';
+import { useAnimatedNumber } from '../hooks/useAnimatedNumber';
+import './Home.css';
+
+const BURST_PARTICLES = ['♻️', '🍃', '💧', '✨', '🍃', '💧', '♻️', '✨'];
 
 const Home: React.FC = () => {
-  const { currentUser, currentRole, activities, logout } = useApp();
+  const { currentUser, currentRole, activities, sembakoItems, logout } = useApp();
   const navigate = useNavigate();
+  const animatedPoints = useAnimatedNumber(currentUser.points);
+  const [celebrating, setCelebrating] = useState(false);
+  const previousSnapshot = useRef({ points: currentUser.points, role: currentRole });
+
+  useEffect(() => {
+    const previous = previousSnapshot.current;
+    previousSnapshot.current = { points: currentUser.points, role: currentRole };
+
+    // Only celebrate a real top-up, not a role switch.
+    if (previous.role === currentRole && currentUser.points > previous.points) {
+      setCelebrating(true);
+      const timeout = window.setTimeout(() => setCelebrating(false), 1800);
+      return () => window.clearTimeout(timeout);
+    }
+  }, [currentUser.points, currentRole]);
 
   const handleLogout = () => {
     logout();
@@ -153,6 +173,7 @@ const Home: React.FC = () => {
 
           {/* Hero Point Balance Card */}
           <IonCard
+            className="bh-hero-card"
             style={{
               background: 'linear-gradient(135deg, #15803D 0%, #16A34A 60%, #22C55E 100%)',
               color: '#FFFFFF',
@@ -163,6 +184,25 @@ const Home: React.FC = () => {
             }}
           >
             <IonCardContent style={{ padding: '18px 16px' }}>
+              {celebrating && (
+                <div className="bh-points-burst" aria-hidden="true">
+                  {BURST_PARTICLES.map((particle, index) => (
+                    <span
+                      key={index}
+                      style={
+                        {
+                          '--i': index,
+                          '--x': `${(index - 3.5) * 34}px`,
+                          '--r': `${(index - 3.5) * 45}deg`,
+                        } as React.CSSProperties
+                      }
+                    >
+                      {particle}
+                    </span>
+                  ))}
+                </div>
+              )}
+
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px', opacity: 0.9 }}>
@@ -170,6 +210,7 @@ const Home: React.FC = () => {
                     <span style={{ fontSize: '14px', fontWeight: '600' }}>Tabungan Poin Daur Ulang</span>
                   </div>
                   <div
+                    className={`bh-points-value ${celebrating ? 'is-celebrating' : ''}`}
                     style={{
                       fontSize: '36px',
                       fontWeight: '800',
@@ -179,7 +220,7 @@ const Home: React.FC = () => {
                       lineHeight: 1.1,
                     }}
                   >
-                    {currentUser.points.toLocaleString('id-ID')}
+                    {animatedPoints.toLocaleString('id-ID')}
                     <span style={{ fontSize: '20px', fontWeight: '600', marginLeft: '6px' }}>Poin</span>
                   </div>
                   <div
@@ -228,6 +269,9 @@ const Home: React.FC = () => {
               </div>
             </IonCardContent>
           </IonCard>
+
+          {/* Gamified progress towards the next redeemable reward */}
+          <RewardProgress points={currentUser.points} items={sembakoItems} />
 
           {/* Personal QR Code Wallet Card */}
           <IonCard

@@ -1,0 +1,162 @@
+.bh-reward-card {
+  margin: 0 4px 18px !important;
+  border: 1px solid #bbf7d0 !important;
+  background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 65%) !important;
+  box-shadow: 0 6px 18px rgba(22, 163, 74, 0.08) !important;
+  animation: bh-reward-enter 0.55s ease-out both;
+}
+
+.bh-reward-content {
+  padding: 14px 16px 12px;
+}
+
+.bh-reward-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.bh-reward-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.bh-reward-icon {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 11px;
+  background: #dcfce7;
+  color: #15803d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 21px;
+}
+
+.bh-reward-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #16a34a;
+}
+
+.bh-reward-name {
+  font-size: 14px;
+  font-weight: 800;
+  color: #1e293b;
+  line-height: 1.25;
+  margin-top: 2px;
+}
+
+.bh-reward-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 6px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+  animation: bh-reward-pulse 2.4s ease-in-out infinite;
+}
+
+.bh-reward-badge.is-ready {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.bh-reward-track {
+  position: relative;
+  height: 12px;
+  margin: 18px 12px 12px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+.bh-reward-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #15803d, #22c55e 70%, #86efac);
+  box-shadow: 0 0 10px rgba(34, 197, 94, 0.4);
+}
+
+.bh-reward-bottle {
+  position: absolute;
+  top: -15px;
+  font-size: 22px;
+  line-height: 1;
+  filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.2));
+  animation: bh-reward-bob 1.8s ease-in-out infinite;
+}
+
+.bh-reward-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.bh-reward-count {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.bh-reward-count strong {
+  font-size: 17px;
+  color: #15803d;
+}
+
+.bh-reward-button {
+  --border-radius: 10px;
+  min-height: 38px !important;
+  font-size: 12px !important;
+  margin: 0;
+}
+
+@keyframes bh-reward-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bh-reward-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+@keyframes bh-reward-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-6deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(6deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bh-reward-card,
+  .bh-reward-badge,
+  .bh-reward-bottle {
+    animation: none;
+  }
+}
