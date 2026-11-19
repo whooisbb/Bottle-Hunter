@@ -87,7 +87,7 @@ const Redeem: React.FC = () => {
   return (
     <IonPage>
       <IonHeader className="ion-no-border">
-        <IonToolbar style={{ '--background': '#FFFFFF', borderBottom: '1px solid #E2E8F0', padding: '4px 12px' }}>
+        <IonToolbar style={{ '--background': '#FFFFFF', borderBottom: '1px solid #E2E8F0', padding: '4px 12px' } as React.CSSProperties}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <div
@@ -142,27 +142,29 @@ const Redeem: React.FC = () => {
             onIonChange={(e) =>
               setActiveSegment(e.detail.value as 'sembako' | 'warung' | 'sedekah')
             }
-            style={{
-              '--background': '#F1F5F9',
-              borderRadius: '12px',
-              padding: '2px',
-            }}
+            style={
+              {
+                '--background': '#F1F5F9',
+                borderRadius: '12px',
+                padding: '2px',
+              } as React.CSSProperties
+            }
           >
-            <IonSegmentButton value="sembako" style={{ '--color-checked': '#16A34A', fontWeight: '700' }}>
+            <IonSegmentButton value="sembako" style={{ '--color-checked': '#16A34A', fontWeight: '700' } as React.CSSProperties}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '13px' }}>
                 <IonIcon icon={cubeOutline} />
                 <span>Paket Sembako</span>
               </div>
             </IonSegmentButton>
 
-            <IonSegmentButton value="warung" style={{ '--color-checked': '#16A34A', fontWeight: '700' }}>
+            <IonSegmentButton value="warung" style={{ '--color-checked': '#16A34A', fontWeight: '700' } as React.CSSProperties}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '13px' }}>
                 <IonIcon icon={storefrontOutline} />
                 <span>Voucher Warung</span>
               </div>
             </IonSegmentButton>
 
-            <IonSegmentButton value="sedekah" style={{ '--color-checked': '#DC2626', fontWeight: '700' }}>
+            <IonSegmentButton value="sedekah" style={{ '--color-checked': '#DC2626', fontWeight: '700' } as React.CSSProperties}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '13px' }}>
                 <IonIcon icon={heartOutline} />
                 <span>Sedekah Poin</span>
@@ -172,7 +174,7 @@ const Redeem: React.FC = () => {
         </div>
       </IonHeader>
 
-      <IonContent fullscreen style={{ '--background': '#F8FAFC' }}>
+      <IonContent fullscreen style={{ '--background': '#F8FAFC' } as React.CSSProperties}>
         <IonGrid style={{ maxWidth: '640px', margin: '0 auto', padding: '12px 10px 40px' }}>
 
           {/* TAB 1: PAKET SEMBAKO RW */}
