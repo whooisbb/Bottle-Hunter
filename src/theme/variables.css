@@ -1,2 +1,156 @@
-/* For information on how to create your own theme, please refer to:
-http://ionicframework.com/docs/theming/ */
+/* Ionic Variables and Theming for Bottle Hunter (Eco Green RW Theme) */
+
+:root {
+  /** Primary: Eco Green #16A34A **/
+  --ion-color-primary: #16a34a;
+  --ion-color-primary-rgb: 22, 163, 74;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #15803d;
+  --ion-color-primary-tint: #22c55e;
+
+  /** Secondary: Warm Amber #F59E0B **/
+  --ion-color-secondary: #f59e0b;
+  --ion-color-secondary-rgb: 245, 158, 11;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #d97706;
+  --ion-color-secondary-tint: #fbbf24;
+
+  /** Tertiary: Soft Green Mint **/
+  --ion-color-tertiary: #10b981;
+  --ion-color-tertiary-rgb: 16, 185, 129;
+  --ion-color-tertiary-contrast: #ffffff;
+  --ion-color-tertiary-contrast-rgb: 255, 255, 255;
+  --ion-color-tertiary-shade: #059669;
+  --ion-color-tertiary-tint: #34d399;
+
+  /** Success **/
+  --ion-color-success: #16a34a;
+  --ion-color-success-rgb: 22, 163, 74;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #15803d;
+  --ion-color-success-tint: #22c55e;
+
+  /** Warning: Amber **/
+  --ion-color-warning: #f59e0b;
+  --ion-color-warning-rgb: 245, 158, 11;
+  --ion-color-warning-contrast: #ffffff;
+  --ion-color-warning-contrast-rgb: 255, 255, 255;
+  --ion-color-warning-shade: #d97706;
+  --ion-color-warning-tint: #fbbf24;
+
+  /** Danger **/
+  --ion-color-danger: #ef4444;
+  --ion-color-danger-rgb: 239, 68, 68;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #dc2626;
+  --ion-color-danger-tint: #f87171;
+
+  /** Dark Slate Text & Neutral **/
+  --ion-color-dark: #1e293b;
+  --ion-color-dark-rgb: 30, 41, 59;
+  --ion-color-dark-contrast: #ffffff;
+  --ion-color-dark-contrast-rgb: 255, 255, 255;
+  --ion-color-dark-shade: #0f172a;
+  --ion-color-dark-tint: #334155;
+
+  /** Medium **/
+  --ion-color-medium: #64748b;
+  --ion-color-medium-rgb: 100, 116, 139;
+  --ion-color-medium-contrast: #ffffff;
+  --ion-color-medium-contrast-rgb: 255, 255, 255;
+  --ion-color-medium-shade: #475569;
+  --ion-color-medium-tint: #94a3b8;
+
+  /** Light / Soft Background #F8FAFC **/
+  --ion-color-light: #f8fafc;
+  --ion-color-light-rgb: 248, 250, 252;
+  --ion-color-light-contrast: #0f172a;
+  --ion-color-light-contrast-rgb: 15, 23, 42;
+  --ion-color-light-shade: #e2e8f0;
+  --ion-color-light-tint: #ffffff;
+
+  /** App General Overrides **/
+  --ion-background-color: #f8fafc;
+  --ion-text-color: #1e293b;
+  --ion-font-family: -apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* Accessible & Gaptek-Friendly Global Styles */
+body {
+  font-size: 16px;
+  color: #1e293b;
+  background-color: #f8fafc;
+}
+
+/* Large, friendly touch targets */
+ion-button {
+  --border-radius: 12px;
+  min-height: 50px;
+  font-size: 16px;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0.3px;
+}
+
+/* Card Styling */
+ion-card {
+  border-radius: 16px !important;
+  box-shadow: 0 4px 14px rgba(30, 41, 59, 0.06) !important;
+  border: 1px solid #e2e8f0;
+  margin: 12px 16px;
+  background: #ffffff;
+}
+
+/* Tab Bar gaptek-friendly */
+ion-tab-bar {
+  --background: #ffffff;
+  --border: 1px solid #e2e8f0;
+  height: 64px;
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.04);
+}
+
+ion-tab-button {
+  --color: #64748b;
+  --color-selected: #16a34a;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+ion-tab-button ion-icon {
+  font-size: 24px;
+  margin-bottom: 3px;
+}
+
+/* Large Input targets */
+ion-input, ion-select, ion-textarea {
+  min-height: 48px;
+  font-size: 16px;
+}
+
+/* Point Balance Typography Helper */
+.point-headline {
+  font-size: 32px;
+  font-weight: 800;
+  color: #16a34a;
+  line-height: 1.2;
+}
+
+.amber-text {
+  color: #d97706;
+}
+
+.badge-clean-bonus {
+  background-color: #dcfce7;
+  color: #15803d;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}

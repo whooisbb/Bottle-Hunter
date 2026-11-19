@@ -9,12 +9,22 @@ import {
   setupIonicReact,
 } from '@ionic/react';
 import { IonReactRouter } from '@ionic/react-router';
-import { ellipse, square, triangle } from 'ionicons/icons';
-import { Navigate, Route } from 'react-router-dom';
+import {
+  giftOutline,
+  homeOutline,
+  pieChartOutline,
+  scaleOutline,
+} from 'ionicons/icons';
+import React from 'react';
+import { Navigate, Route, useLocation } from 'react-router-dom';
+import { AppProvider } from './context/AppContext';
 
-import Tab1 from './pages/Tab1';
-import Tab2 from './pages/Tab2';
-import Tab3 from './pages/Tab3';
+/* Pages */
+import Home from './pages/Home';
+import Ledger from './pages/Ledger';
+import Login from './pages/Login';
+import Redeem from './pages/Redeem';
+import Setor from './pages/Setor';
 
 /* Core CSS required for Ionic components to work properly */
 import '@ionic/react/css/core.css';
@@ -24,56 +34,84 @@ import '@ionic/react/css/normalize.css';
 import '@ionic/react/css/structure.css';
 import '@ionic/react/css/typography.css';
 
-/* Optional CSS utils that can be commented out */
-import '@ionic/react/css/padding.css';
+/* Optional CSS utils */
+import '@ionic/react/css/display.css';
+import '@ionic/react/css/flex-utils.css';
 import '@ionic/react/css/float-elements.css';
+import '@ionic/react/css/padding.css';
 import '@ionic/react/css/text-alignment.css';
 import '@ionic/react/css/text-transformation.css';
-import '@ionic/react/css/flex-utils.css';
-import '@ionic/react/css/display.css';
-
-/**
- * Ionic Dark Mode
- * -----------------------------------------------------
- * For more info, please see:
- * https://ionicframework.com/docs/theming/dark-mode
- */
-
-/* import '@ionic/react/css/palettes/dark.always.css'; */
-/* import '@ionic/react/css/palettes/dark.class.css'; */
-import '@ionic/react/css/palettes/dark.system.css';
 
 /* Theme variables */
 import './theme/variables.css';
 
-setupIonicReact();
+setupIonicReact({
+  mode: 'md', // Consistent, clean Material Design styling across all devices
+});
+
+const AppRoutes: React.FC = () => {
+  const location = useLocation();
+  const isLoginPage = location.pathname === '/login';
+
+  return (
+    <IonTabs>
+      <IonRouterOutlet>
+        <Route path="/login" element={<Login />} />
+        <Route path="/home" element={<Home />} />
+        <Route path="/setor" element={<Setor />} />
+        <Route path="/redeem" element={<Redeem />} />
+        <Route path="/ledger" element={<Ledger />} />
+        <Route path="/" element={<Navigate to="/home" replace />} />
+      </IonRouterOutlet>
+
+      <IonTabBar
+        slot="bottom"
+        style={{
+          display: isLoginPage ? 'none' : 'flex',
+          height: '64px',
+          borderTop: '1px solid #E2E8F0',
+          boxShadow: '0 -2px 10px rgba(0,0,0,0.03)',
+        }}
+      >
+        <IonTabButton tab="home" href="/home">
+          <IonIcon aria-hidden="true" icon={homeOutline} />
+          <IonLabel style={{ fontWeight: '700', fontSize: '11px', marginTop: '2px' }}>
+            Beranda
+          </IonLabel>
+        </IonTabButton>
+
+        <IonTabButton tab="setor" href="/setor">
+          <IonIcon aria-hidden="true" icon={scaleOutline} />
+          <IonLabel style={{ fontWeight: '700', fontSize: '11px', marginTop: '2px' }}>
+            Setor
+          </IonLabel>
+        </IonTabButton>
+
+        <IonTabButton tab="redeem" href="/redeem">
+          <IonIcon aria-hidden="true" icon={giftOutline} />
+          <IonLabel style={{ fontWeight: '700', fontSize: '11px', marginTop: '2px' }}>
+            Tukar Sembako
+          </IonLabel>
+        </IonTabButton>
+
+        <IonTabButton tab="ledger" href="/ledger">
+          <IonIcon aria-hidden="true" icon={pieChartOutline} />
+          <IonLabel style={{ fontWeight: '700', fontSize: '11px', marginTop: '2px' }}>
+            Transparansi
+          </IonLabel>
+        </IonTabButton>
+      </IonTabBar>
+    </IonTabs>
+  );
+};
 
 const App: React.FC = () => (
   <IonApp>
-    <IonReactRouter>
-      <IonTabs>
-        <IonRouterOutlet>
-          <Route path="/tab1" element={<Tab1 />} />
-          <Route path="/tab2" element={<Tab2 />} />
-          <Route path="/tab3" element={<Tab3 />} />
-          <Route path="/" element={<Navigate to="/tab1" replace />} />
-        </IonRouterOutlet>
-        <IonTabBar slot="bottom">
-          <IonTabButton tab="tab1" href="/tab1">
-            <IonIcon aria-hidden="true" icon={triangle} />
-            <IonLabel>Tab 1</IonLabel>
-          </IonTabButton>
-          <IonTabButton tab="tab2" href="/tab2">
-            <IonIcon aria-hidden="true" icon={ellipse} />
-            <IonLabel>Tab 2</IonLabel>
-          </IonTabButton>
-          <IonTabButton tab="tab3" href="/tab3">
-            <IonIcon aria-hidden="true" icon={square} />
-            <IonLabel>Tab 3</IonLabel>
-          </IonTabButton>
-        </IonTabBar>
-      </IonTabs>
-    </IonReactRouter>
+    <AppProvider>
+      <IonReactRouter>
+        <AppRoutes />
+      </IonReactRouter>
+    </AppProvider>
   </IonApp>
 );
 

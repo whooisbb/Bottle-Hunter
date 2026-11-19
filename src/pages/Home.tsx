@@ -1,0 +1,552 @@
+import {
+  IonBadge,
+  IonButton,
+  IonCard,
+  IonCardContent,
+  IonCol,
+  IonContent,
+  IonGrid,
+  IonHeader,
+  IonIcon,
+  IonItem,
+  IonLabel,
+  IonList,
+  IonPage,
+  IonRow,
+  IonText,
+  IonToolbar,
+} from '@ionic/react';
+import {
+  arrowForwardOutline,
+  bicycleOutline,
+  cubeOutline,
+  heartOutline,
+  logOutOutline,
+  qrCodeOutline,
+  sparklesOutline,
+  swapHorizontalOutline,
+  walletOutline,
+} from 'ionicons/icons';
+import { QRCodeSVG } from 'qrcode.react';
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useApp } from '../context/AppContext';
+
+const Home: React.FC = () => {
+  const { currentUser, currentRole, activities, logout } = useApp();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
+
+  const rupiahEquivalent = (currentUser.points * 10).toLocaleString('id-ID');
+
+  const getRoleBadgeColor = () => {
+    switch (currentRole) {
+      case 'petugas':
+        return 'warning';
+      case 'admin':
+        return 'dark';
+      default:
+        return 'success';
+    }
+  };
+
+  const getRoleLabel = () => {
+    switch (currentRole) {
+      case 'petugas':
+        return 'Petugas Karang Taruna';
+      case 'admin':
+        return 'Pengurus RW (Admin)';
+      default:
+        return `Warga RT ${currentUser.rt}`;
+    }
+  };
+
+  return (
+    <IonPage>
+      <IonHeader className="ion-no-border">
+        <IonToolbar style={{ '--background': '#FFFFFF', borderBottom: '1px solid #E2E8F0', padding: '4px 12px' } as React.CSSProperties}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div
+                style={{
+                  width: '36px',
+                  height: '36px',
+                  borderRadius: '10px',
+                  background: '#DCFCE7',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '20px',
+                }}
+              >
+                ♻️
+              </div>
+              <div>
+                <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '600', textTransform: 'uppercase' }}>
+                  Bottle Hunter RW 05
+                </div>
+                <div style={{ fontSize: '15px', fontWeight: '700', color: '#1E293B' }}>
+                  {currentUser.name}
+                </div>
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <IonBadge color={getRoleBadgeColor()} style={{ padding: '6px 10px', fontSize: '12px', borderRadius: '8px' }}>
+                {getRoleLabel()}
+              </IonBadge>
+              <IonButton
+                fill="clear"
+                size="small"
+                color="medium"
+                onClick={handleLogout}
+                style={{ fontSize: '13px', fontWeight: '600' }}
+              >
+                <IonIcon slot="icon-only" icon={logOutOutline} />
+              </IonButton>
+            </div>
+          </div>
+        </IonToolbar>
+      </IonHeader>
+
+      <IonContent fullscreen style={{ '--background': '#F8FAFC' } as React.CSSProperties}>
+        <IonGrid style={{ maxWidth: '640px', margin: '0 auto', padding: '12px 10px 40px' }}>
+          
+          {/* Petugas / Admin Banner Quick Info */}
+          {currentRole !== 'warga' && (
+            <div
+              style={{
+                background: currentRole === 'petugas' ? '#FFFBEB' : '#F1F5F9',
+                border: currentRole === 'petugas' ? '1px solid #FCD34D' : '1px solid #CBD5E1',
+                borderRadius: '14px',
+                padding: '12px 16px',
+                margin: '4px 6px 14px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+              }}
+            >
+              <div>
+                <div style={{ fontWeight: '700', fontSize: '14px', color: '#1E293B' }}>
+                  {currentRole === 'petugas' ? 'Mode Petugas / Karang Taruna Aktif' : 'Mode Administrator RW Aktif'}
+                </div>
+                <div style={{ fontSize: '12px', color: '#64748B' }}>
+                  {currentRole === 'petugas'
+                    ? 'Anda dapat menimbang botol & menerima jemputan warga di tab Setor.'
+                    : 'Anda dapat memantau perputaran kas & hasil penjualan di tab Transparansi.'}
+                </div>
+              </div>
+              <IonButton
+                size="small"
+                color={currentRole === 'petugas' ? 'warning' : 'dark'}
+                onClick={() => navigate(currentRole === 'petugas' ? '/setor' : '/ledger')}
+                style={{ fontSize: '12px', fontWeight: 'bold' }}
+              >
+                Buka
+              </IonButton>
+            </div>
+          )}
+
+          {/* Hero Point Balance Card */}
+          <IonCard
+            style={{
+              background: 'linear-gradient(135deg, #15803D 0%, #16A34A 60%, #22C55E 100%)',
+              color: '#FFFFFF',
+              borderRadius: '20px',
+              padding: '8px 4px',
+              boxShadow: '0 8px 24px rgba(22, 163, 74, 0.25)',
+              margin: '0 4px 16px',
+            }}
+          >
+            <IonCardContent style={{ padding: '18px 16px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', opacity: 0.9 }}>
+                    <IonIcon icon={walletOutline} style={{ fontSize: '18px' }} />
+                    <span style={{ fontSize: '14px', fontWeight: '600' }}>Tabungan Poin Daur Ulang</span>
+                  </div>
+                  <div
+                    style={{
+                      fontSize: '36px',
+                      fontWeight: '800',
+                      letterSpacing: '-0.5px',
+                      margin: '8px 0 4px',
+                      color: '#FFFFFF',
+                      lineHeight: 1.1,
+                    }}
+                  >
+                    {currentUser.points.toLocaleString('id-ID')}
+                    <span style={{ fontSize: '20px', fontWeight: '600', marginLeft: '6px' }}>Poin</span>
+                  </div>
+                  <div
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      background: 'rgba(255, 255, 255, 0.2)',
+                      padding: '4px 10px',
+                      borderRadius: '8px',
+                      fontSize: '13px',
+                      fontWeight: '600',
+                    }}
+                  >
+                    Setara ± Rp{rupiahEquivalent} di Warung & Sembako
+                  </div>
+                </div>
+
+                <div
+                  style={{
+                    background: '#FEF3C7',
+                    color: '#92400E',
+                    borderRadius: '12px',
+                    padding: '8px 12px',
+                    textAlign: 'center',
+                    boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+                  }}
+                >
+                  <div style={{ fontSize: '11px', fontWeight: '700', textTransform: 'uppercase' }}>Nilai Tukar</div>
+                  <div style={{ fontSize: '14px', fontWeight: '800' }}>10 Poin = Rp100</div>
+                </div>
+              </div>
+
+              <div
+                style={{
+                  marginTop: '16px',
+                  paddingTop: '12px',
+                  borderTop: '1px solid rgba(255, 255, 255, 0.2)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  fontSize: '13px',
+                }}
+              >
+                <span>Alamat: {currentUser.address}</span>
+                <span style={{ fontWeight: '700' }}>RW 05 Mandiri</span>
+              </div>
+            </IonCardContent>
+          </IonCard>
+
+          {/* Personal QR Code Wallet Card */}
+          <IonCard
+            style={{
+              borderRadius: '20px',
+              border: '2px solid #E2E8F0',
+              background: '#FFFFFF',
+              boxShadow: '0 6px 18px rgba(30, 41, 59, 0.05)',
+              margin: '0 4px 18px',
+              textAlign: 'center',
+              padding: '16px 12px',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', marginBottom: '8px' }}>
+              <IonIcon icon={qrCodeOutline} style={{ fontSize: '22px', color: '#16A34A' }} />
+              <h2 style={{ fontSize: '18px', fontWeight: '800', color: '#1E293B', margin: 0 }}>
+                Kartu QR Warga Saya
+              </h2>
+            </div>
+            <p style={{ fontSize: '13px', color: '#64748B', margin: '0 0 16px 0', fontWeight: '500' }}>
+              Tunjukkan QR ini ke petugas saat setor botol di rumah atau drop-point
+            </p>
+
+            {/* QR Code Container with High Contrast */}
+            <div
+              style={{
+                display: 'inline-block',
+                padding: '16px',
+                background: '#FFFFFF',
+                borderRadius: '16px',
+                boxShadow: '0 4px 16px rgba(0,0,0,0.08)',
+                border: '2px solid #16A34A',
+              }}
+            >
+              <QRCodeSVG
+                value={`https://bottlehunter.rw05.id/user/${currentUser.qrCodeId}`}
+                size={180}
+                level="H"
+                includeMargin={false}
+              />
+            </div>
+
+            <div
+              style={{
+                marginTop: '12px',
+                fontSize: '14px',
+                fontWeight: '700',
+                letterSpacing: '1px',
+                color: '#1E293B',
+                background: '#F1F5F9',
+                display: 'inline-block',
+                padding: '4px 14px',
+                borderRadius: '8px',
+              }}
+            >
+              ID: {currentUser.qrCodeId}
+            </div>
+
+            <div style={{ marginTop: '12px' }}>
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  background: '#DCFCE7',
+                  color: '#15803D',
+                  padding: '6px 14px',
+                  borderRadius: '20px',
+                  fontSize: '13px',
+                  fontWeight: '700',
+                }}
+              >
+                <IonIcon icon={sparklesOutline} />
+                Bonus Botol Pipih & Bersih +20% Poin!
+              </span>
+            </div>
+          </IonCard>
+
+          {/* Quick Action Navigation Grid (Gaptek Friendly) */}
+          <div style={{ margin: '0 4px 20px' }}>
+            <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#1E293B', marginBottom: '10px' }}>
+              Layanan Utama Bank Sampah
+            </h3>
+            <IonGrid className="ion-no-padding">
+              <IonRow>
+                <IonCol size="4">
+                  <div
+                    onClick={() => navigate('/redeem')}
+                    style={{
+                      background: '#FFFFFF',
+                      border: '1px solid #E2E8F0',
+                      borderRadius: '14px',
+                      padding: '14px 8px',
+                      textAlign: 'center',
+                      cursor: 'pointer',
+                      boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: '46px',
+                        height: '46px',
+                        borderRadius: '12px',
+                        background: '#FEF3C7',
+                        color: '#D97706',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        margin: '0 auto 8px',
+                        fontSize: '22px',
+                      }}
+                    >
+                      <IonIcon icon={cubeOutline} />
+                    </div>
+                    <div style={{ fontSize: '13px', fontWeight: '700', color: '#1E293B', lineHeight: '1.2' }}>
+                      Tukar Sembako
+                    </div>
+                    <div style={{ fontSize: '11px', color: '#64748B', marginTop: '2px' }}>Beras & Minyak</div>
+                  </div>
+                </IonCol>
+
+                <IonCol size="4">
+                  <div
+                    onClick={() => navigate('/setor')}
+                    style={{
+                      background: '#FFFFFF',
+                      border: '1px solid #E2E8F0',
+                      borderRadius: '14px',
+                      padding: '14px 8px',
+                      textAlign: 'center',
+                      cursor: 'pointer',
+                      boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: '46px',
+                        height: '46px',
+                        borderRadius: '12px',
+                        background: '#DCFCE7',
+                        color: '#16A34A',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        margin: '0 auto 8px',
+                        fontSize: '22px',
+                      }}
+                    >
+                      <IonIcon icon={bicycleOutline} />
+                    </div>
+                    <div style={{ fontSize: '13px', fontWeight: '700', color: '#1E293B', lineHeight: '1.2' }}>
+                      Jemput Botol
+                    </div>
+                    <div style={{ fontSize: '11px', color: '#64748B', marginTop: '2px' }}>1 Karung Diambil</div>
+                  </div>
+                </IonCol>
+
+                <IonCol size="4">
+                  <div
+                    onClick={() => navigate('/redeem')}
+                    style={{
+                      background: '#FFFFFF',
+                      border: '1px solid #E2E8F0',
+                      borderRadius: '14px',
+                      padding: '14px 8px',
+                      textAlign: 'center',
+                      cursor: 'pointer',
+                      boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: '46px',
+                        height: '46px',
+                        borderRadius: '12px',
+                        background: '#FEE2E2',
+                        color: '#DC2626',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        margin: '0 auto 8px',
+                        fontSize: '22px',
+                      }}
+                    >
+                      <IonIcon icon={heartOutline} />
+                    </div>
+                    <div style={{ fontSize: '13px', fontWeight: '700', color: '#1E293B', lineHeight: '1.2' }}>
+                      Sedekah Poin
+                    </div>
+                    <div style={{ fontSize: '11px', color: '#64748B', marginTop: '2px' }}>Bantu Lansia RW</div>
+                  </div>
+                </IonCol>
+              </IonRow>
+            </IonGrid>
+          </div>
+
+          {/* Recent Activity List */}
+          <div style={{ margin: '0 4px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
+              <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#1E293B', margin: 0 }}>
+                Riwayat Aktivitas Terakhir
+              </h3>
+              <span style={{ fontSize: '13px', color: '#16A34A', fontWeight: '700' }}>
+                {activities.length} Transaksi
+              </span>
+            </div>
+
+            <IonCard
+              style={{
+                borderRadius: '16px',
+                border: '1px solid #E2E8F0',
+                background: '#FFFFFF',
+                boxShadow: '0 2px 10px rgba(30, 41, 59, 0.04)',
+                margin: 0,
+              }}
+            >
+              <IonList lines="full" style={{ padding: 0 }}>
+                {activities.slice(0, 5).map((act) => {
+                  const isPositive = act.points > 0;
+                  return (
+                    <IonItem key={act.id} style={{ '--padding-start': '14px', '--padding-end': '14px', '--min-height': '68px' } as React.CSSProperties}>
+                      <div
+                        slot="start"
+                        style={{
+                          width: '40px',
+                          height: '40px',
+                          borderRadius: '10px',
+                          background:
+                            act.type === 'deposit'
+                              ? '#DCFCE7'
+                              : act.type === 'donation'
+                              ? '#FEE2E2'
+                              : '#FEF3C7',
+                          color:
+                            act.type === 'deposit'
+                              ? '#16A34A'
+                              : act.type === 'donation'
+                              ? '#DC2626'
+                              : '#D97706',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          fontSize: '18px',
+                        }}
+                      >
+                        <IonIcon
+                          icon={
+                            act.type === 'deposit'
+                              ? sparklesOutline
+                              : act.type === 'donation'
+                              ? heartOutline
+                              : swapHorizontalOutline
+                          }
+                        />
+                      </div>
+                      <IonLabel style={{ margin: '10px 0' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <span style={{ fontSize: '15px', fontWeight: '700', color: '#1E293B' }}>
+                            {act.title}
+                          </span>
+                        </div>
+                        <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>
+                          {act.description}
+                        </div>
+                        <div style={{ fontSize: '11px', color: '#94A3B8', marginTop: '2px' }}>
+                          {act.date}
+                        </div>
+                      </IonLabel>
+
+                      <div slot="end" style={{ textAlign: 'right' }}>
+                        <div
+                          style={{
+                            fontSize: '16px',
+                            fontWeight: '800',
+                            color: isPositive ? '#16A34A' : '#EF4444',
+                          }}
+                        >
+                          {isPositive ? `+${act.points}` : act.points}
+                        </div>
+                        <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '600' }}>
+                          Poin
+                        </div>
+                        {act.bonusApplied && (
+                          <span
+                            style={{
+                              fontSize: '10px',
+                              fontWeight: '700',
+                              color: '#15803D',
+                              background: '#DCFCE7',
+                              padding: '2px 6px',
+                              borderRadius: '4px',
+                              display: 'inline-block',
+                              marginTop: '2px',
+                            }}
+                          >
+                            +20% Bersih
+                          </span>
+                        )}
+                      </div>
+                    </IonItem>
+                  );
+                })}
+              </IonList>
+            </IonCard>
+          </div>
+
+          {/* Bottom Prompt */}
+          <div style={{ textAlign: 'center', marginTop: '24px', padding: '0 10px' }}>
+            <IonText color="medium">
+              <p style={{ fontSize: '13px' }}>
+                Butuh bantuan pemilahan botol? Hubungi Karang Taruna RW 05 di Pos Ronda RT terdekat.
+              </p>
+            </IonText>
+          </div>
+
+        </IonGrid>
+      </IonContent>
+    </IonPage>
+  );
+};
+
+export default Home;
