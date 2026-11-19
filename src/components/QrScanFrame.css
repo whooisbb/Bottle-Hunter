@@ -1,0 +1,84 @@
+.bh-qr-scan {
+  position: relative;
+  display: inline-block;
+  padding: 14px;
+  background: #ffffff;
+  border: 2px solid #16a34a;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+}
+
+.bh-qr-scan.is-compact {
+  padding: 10px;
+  border-radius: 12px;
+}
+
+.bh-qr-corner {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-color: #16a34a;
+  border-style: solid;
+  pointer-events: none;
+}
+
+.bh-qr-corner-tl {
+  top: 5px;
+  left: 5px;
+  border-width: 3px 0 0 3px;
+  border-radius: 4px 0 0 0;
+}
+
+.bh-qr-corner-tr {
+  top: 5px;
+  right: 5px;
+  border-width: 3px 3px 0 0;
+  border-radius: 0 4px 0 0;
+}
+
+.bh-qr-corner-bl {
+  bottom: 5px;
+  left: 5px;
+  border-width: 0 0 3px 3px;
+  border-radius: 0 0 0 4px;
+}
+
+.bh-qr-corner-br {
+  bottom: 5px;
+  right: 5px;
+  border-width: 0 3px 3px 0;
+  border-radius: 0 0 4px 0;
+}
+
+.bh-qr-laser {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 12%;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, #22c55e 15%, #86efac 50%, #22c55e 85%, transparent);
+  box-shadow: 0 0 10px 2px rgba(34, 197, 94, 0.65);
+  pointer-events: none;
+  animation: bh-qr-sweep 2.8s ease-in-out infinite;
+}
+
+@keyframes bh-qr-sweep {
+  0%,
+  100% {
+    top: 12%;
+    opacity: 0.4;
+  }
+  50% {
+    top: 88%;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bh-qr-laser {
+    animation: none;
+    top: 50%;
+  }
+}

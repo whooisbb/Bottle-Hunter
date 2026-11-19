@@ -6,7 +6,6 @@ import {
   IonCardHeader,
   IonCardSubtitle,
   IonCardTitle,
-  IonCol,
   IonContent,
   IonGrid,
   IonHeader,
@@ -14,12 +13,10 @@ import {
   IonInput,
   IonItem,
   IonLabel,
-  IonList,
   IonPage,
   IonProgressBar,
   IonRadio,
   IonRadioGroup,
-  IonRow,
   IonSelect,
   IonSelectOption,
   IonTextarea,
@@ -33,14 +30,13 @@ import {
   cubeOutline,
   flashlightOutline,
   locationOutline,
-  navigateOutline,
   personCircleOutline,
-  qrCodeOutline,
   scaleOutline,
   sparklesOutline,
-  timeOutline,
 } from 'ionicons/icons';
 import React, { useState } from 'react';
+
+import PickupTracker from '../components/PickupTracker';
 import { useApp } from '../context/AppContext';
 import { BOTTLE_CATEGORIES, HUNTING_SPOTS } from '../data/mockData';
 
@@ -348,25 +344,25 @@ const Setor: React.FC = () => {
                           border: '1px solid #E2E8F0',
                           borderRadius: '12px',
                           padding: '12px 14px',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
                         }}
                       >
-                        <div>
-                          <div style={{ fontWeight: '700', fontSize: '14px', color: '#1E293B' }}>
-                            {req.sackSize} • {req.createdAt}
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                          <div>
+                            <div style={{ fontWeight: '700', fontSize: '14px', color: '#1E293B' }}>
+                              {req.sackSize} • {req.createdAt}
+                            </div>
+                            <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>
+                              {req.note || 'Tidak ada catatan'}
+                            </div>
                           </div>
-                          <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>
-                            {req.note || 'Tidak ada catatan'}
-                          </div>
+                          <IonBadge
+                            color={req.status === 'Selesai' ? 'success' : 'warning'}
+                            style={{ padding: '6px 10px', borderRadius: '6px', fontSize: '12px', flexShrink: 0 }}
+                          >
+                            {req.status === 'Selesai' ? 'Sudah Diambil' : 'Menunggu Petugas'}
+                          </IonBadge>
                         </div>
-                        <IonBadge
-                          color={req.status === 'Selesai' ? 'success' : 'warning'}
-                          style={{ padding: '6px 10px', borderRadius: '6px', fontSize: '12px' }}
-                        >
-                          {req.status === 'Selesai' ? 'Sudah Diambil' : 'Menunggu Petugas'}
-                        </IonBadge>
+                        <PickupTracker status={req.status} />
                       </div>
                     ))}
                   </div>
@@ -774,6 +770,8 @@ const Setor: React.FC = () => {
                             "{req.note}"
                           </div>
                         )}
+
+                        <PickupTracker status={req.status} />
 
                         {req.status === 'Menunggu' && (
                           <div style={{ marginTop: '12px', display: 'flex', gap: '8px' }}>

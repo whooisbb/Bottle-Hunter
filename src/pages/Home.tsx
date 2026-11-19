@@ -30,6 +30,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
+import QrScanFrame from '../components/QrScanFrame';
 import RewardProgress from '../components/RewardProgress';
 import { useApp } from '../context/AppContext';
 import { useAnimatedNumber } from '../hooks/useAnimatedNumber';
@@ -295,24 +296,15 @@ const Home: React.FC = () => {
               Tunjukkan QR ini ke petugas saat setor botol di rumah atau drop-point
             </p>
 
-            {/* QR Code Container with High Contrast */}
-            <div
-              style={{
-                display: 'inline-block',
-                padding: '16px',
-                background: '#FFFFFF',
-                borderRadius: '16px',
-                boxShadow: '0 4px 16px rgba(0,0,0,0.08)',
-                border: '2px solid #16A34A',
-              }}
-            >
+            {/* QR Code Container with animated scan frame */}
+            <QrScanFrame>
               <QRCodeSVG
                 value={`https://bottlehunter.rw05.id/user/${currentUser.qrCodeId}`}
                 size={180}
                 level="H"
                 includeMargin={false}
               />
-            </div>
+            </QrScanFrame>
 
             <div
               style={{

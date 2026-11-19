@@ -1,9 +1,7 @@
 import {
-  IonBadge,
   IonButton,
   IonCard,
   IonCardContent,
-  IonCol,
   IonContent,
   IonGrid,
   IonHeader,
@@ -11,7 +9,6 @@ import {
   IonModal,
   IonPage,
   IonProgressBar,
-  IonRow,
   IonSegment,
   IonSegmentButton,
   IonToast,
@@ -20,21 +17,21 @@ import {
 import {
   cardOutline,
   checkmarkCircleOutline,
-  closeCircleOutline,
   cubeOutline,
   giftOutline,
   heartOutline,
   informationCircleOutline,
   peopleOutline,
-  receiptOutline,
-  sparklesOutline,
   storefrontOutline,
   walletOutline,
 } from 'ionicons/icons';
 import { QRCodeSVG } from 'qrcode.react';
 import React, { useState } from 'react';
+
+import QrScanFrame from '../components/QrScanFrame';
+import VoucherCelebration from '../components/VoucherCelebration';
 import { useApp } from '../context/AppContext';
-import { SembakoItem } from '../types';
+import type { SembakoItem } from '../types';
 
 const Redeem: React.FC = () => {
   const {
@@ -513,7 +510,9 @@ const Redeem: React.FC = () => {
           onDidDismiss={() => setActiveVoucher(null)}
           style={{ '--border-radius': '20px' }}
         >
-          <div style={{ padding: '24px 20px', textAlign: 'center', background: '#FFFFFF', minHeight: '100%' }}>
+          <div style={{ padding: '24px 20px', textAlign: 'center', background: '#FFFFFF', minHeight: '100%', position: 'relative', overflow: 'hidden' }}>
+            <VoucherCelebration />
+
             <div
               style={{
                 width: '60px',
@@ -563,11 +562,13 @@ const Redeem: React.FC = () => {
                     border: '1px solid #E2E8F0',
                   }}
                 >
-                  <QRCodeSVG
-                    value={`https://bottlehunter.rw05.id/voucher/${activeVoucher.code}`}
-                    size={150}
-                    level="H"
-                  />
+                  <QrScanFrame compact>
+                    <QRCodeSVG
+                      value={`https://bottlehunter.rw05.id/voucher/${activeVoucher.code}`}
+                      size={150}
+                      level="H"
+                    />
+                  </QrScanFrame>
                 </div>
 
                 <div
