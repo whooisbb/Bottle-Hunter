@@ -98,3 +98,12 @@ export interface RWLedger {
   };
   batches: BatchSale[];
 }
+
+export interface MonthlyFinanceEntry {
+  key: string;
+  label: string;
+  year: number;
+  poinMasuk: number;
+  poinKeluar: number;
+  catatan?: string;
+}

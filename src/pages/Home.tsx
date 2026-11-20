@@ -33,12 +33,14 @@ import { useNavigate } from 'react-router-dom';
 import BadgeShelf from '../components/BadgeShelf';
 import FlyingPoints from '../components/FlyingPoints';
 import LevelUpOverlay from '../components/LevelUpOverlay';
+import MonthlyFinance from '../components/MonthlyFinance';
 import QrScanFrame from '../components/QrScanFrame';
 import RewardProgress from '../components/RewardProgress';
 import StreakCard from '../components/StreakCard';
 import WargaLevelCard from '../components/WargaLevelCard';
 import { useApp } from '../context/AppContext';
 import { getLevelInfo } from '../data/levels';
+import { MONTHLY_FINANCE_HISTORY } from '../data/mockData';
 import { useAnimatedNumber } from '../hooks/useAnimatedNumber';
 import './Home.css';
 
@@ -304,6 +306,9 @@ const Home: React.FC = () => {
           {/* Daily deposit streak and achievement badges */}
           <StreakCard activities={activities} />
           <BadgeShelf points={currentUser.points} activities={activities} />
+
+          {/* Monthly point-flow chart and financial notes */}
+          <MonthlyFinance activities={activities} history={MONTHLY_FINANCE_HISTORY} />
 
           {/* Gamified progress towards the next redeemable reward */}
           <RewardProgress points={currentUser.points} items={sembakoItems} />

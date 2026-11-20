@@ -1,0 +1,305 @@
+import React, { useEffect, useMemo, useState } from 'react';
+
+import { useAnimatedNumber } from '../hooks/useAnimatedNumber';
+import type { ActivityItem, MonthlyFinanceEntry } from '../types';
+import './MonthlyFinance.css';
+
+interface MonthlyFinanceProps {
+  activities: ActivityItem[];
+  history: MonthlyFinanceEntry[];
+}
+
+type FinanceUnit = 'poin' | 'rupiah';
+
+const MONTH_LOOKUP: Record<string, number> = {
+  jan: 0,
+  feb: 1,
+  mar: 2,
+  apr: 3,
+  mei: 4,
+  jun: 5,
+  jul: 6,
+  agu: 7,
+  aug: 7,
+  sep: 8,
+  okt: 9,
+  nov: 10,
+  des: 11,
+};
+const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const NOTES_KEY = 'bh_finance_notes';
+
+const currentKey = (): string => {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+};
+
+const getMonthKey = (dateText: string): string => {
+  const value = dateText.trim().toLowerCase();
+  if (value.startsWith('baru saja') || value.startsWith('hari ini') || value.startsWith('kemarin')) {
+    return currentKey();
+  }
+  const match = value.match(/(\d{1,2})\s+([a-z]{3})\s+(\d{4})/);
+  if (match) {
+    const month = MONTH_LOOKUP[match[2].slice(0, 3)];
+    if (month !== undefined) {
+      return `${match[3]}-${String(month + 1).padStart(2, '0')}`;
+    }
+  }
+  return currentKey();
+};
+
+const formatValue = (value: number, unit: FinanceUnit): string =>
+  unit === 'rupiah'
+    ? `Rp${(value * 10).toLocaleString('id-ID')}`
+    : `${value.toLocaleString('id-ID')} poin`;
+
+const MonthlyFinance: React.FC<MonthlyFinanceProps> = ({ activities, history }) => {
+  const todayKey = useMemo(() => currentKey(), []);
+  const [unit, setUnit] = useState<FinanceUnit>('poin');
+  const [selectedKey, setSelectedKey] = useState(todayKey);
+  const [notes, setNotes] = useState<Record<string, string>>(() => {
+    try {
+      return JSON.parse(localStorage.getItem(NOTES_KEY) ?? '{}') as Record<string, string>;
+    } catch {
+      return {};
+    }
+  });
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [justSaved, setJustSaved] = useState(false);
+
+  useEffect(() => {
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  }, [notes]);
+
+  const months = useMemo(() => {
+    const real = new Map<string, { masuk: number; keluar: number }>();
+    activities.forEach((activity) => {
+      const key = getMonthKey(activity.date);
+      const entry = real.get(key) ?? { masuk: 0, keluar: 0 };
+      if (activity.points >= 0) {
+        entry.masuk += activity.points;
+      } else {
+        entry.keluar += Math.abs(activity.points);
+      }
+      real.set(key, entry);
+    });
+
+    const now = new Date();
+    const liveKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    const live = real.get(liveKey) ?? { masuk: 0, keluar: 0 };
+    const liveTemplate = history.find((entry) => entry.key === liveKey) ?? {
+      key: liveKey,
+      label: SHORT_MONTHS[now.getMonth()],
+      year: now.getFullYear(),
+      poinMasuk: 0,
+      poinKeluar: 0,
+    };
+
+    return [
+      ...history.filter((entry) => entry.key !== liveKey),
+      { ...liveTemplate, poinMasuk: live.masuk, poinKeluar: live.keluar },
+    ];
+  }, [activities, history]);
+
+  const selected = months.find((month) => month.key === selectedKey) ?? months[months.length - 1];
+  const maxValue = Math.max(1, ...months.flatMap((month) => [month.poinMasuk, month.poinKeluar]));
+  const totalMasuk = months.reduce((sum, month) => sum + month.poinMasuk, 0);
+  const totalKeluar = months.reduce((sum, month) => sum + month.poinKeluar, 0);
+  const animatedNet = useAnimatedNumber(totalMasuk - totalKeluar, 900);
+
+  const savedText = notes[selected.key] ?? selected.catatan ?? '';
+  const draft = drafts[selected.key] ?? savedText;
+
+  const handleSave = () => {
+    const value = draft.trim();
+    setNotes((previous) => ({ ...previous, [selected.key]: value }));
+    setDrafts((previous) => {
+      const next = { ...previous };
+      delete next[selected.key];
+      return next;
+    });
+    setJustSaved(true);
+    window.setTimeout(() => setJustSaved(false), 1400);
+  };
+
+  return (
+    <div className="bh-finance">
+      <div className="bh-finance-card">
+        <div className="bh-finance-head">
+          <div>
+            <strong>Grafik Arus Poin Bulanan</strong>
+            <span>6 bulan terakhir • ketuk batang untuk detail</span>
+          </div>
+          <div className="bh-finance-unit">
+            <button
+              type="button"
+              className={unit === 'poin' ? 'is-active' : ''}
+              onClick={() => setUnit('poin')}
+            >
+              Poin
+            </button>
+            <button
+              type="button"
+              className={unit === 'rupiah' ? 'is-active' : ''}
+              onClick={() => setUnit('rupiah')}
+            >
+              Rp
+            </button>
+          </div>
+        </div>
+
+        <div className="bh-finance-chart">
+          <div className="bh-finance-axis">
+            <span>{formatValue(maxValue, unit)}</span>
+            <span>{formatValue(Math.round(maxValue / 2), unit)}</span>
+            <span>0</span>
+          </div>
+          <div className="bh-finance-plot">
+            <span className="bh-finance-grid is-top" />
+            <span className="bh-finance-grid is-mid" />
+            <span className="bh-finance-grid is-base" />
+            <div className="bh-finance-bars">
+              {months.map((month, index) => (
+                <button
+                  type="button"
+                  key={month.key}
+                  className={`bh-finance-group ${month.key === selected.key ? 'is-selected' : ''}`}
+                  onClick={() => setSelectedKey(month.key)}
+                  aria-label={`${month.label} ${month.year}`}
+                  style={{ animationDelay: `${index * 0.07}s` }}
+                >
+                  <span className="bh-finance-bar-pair">
+                    <span
+                      className="bh-finance-bar is-in"
+                      style={{
+                        height: `${Math.max(3, (month.poinMasuk / maxValue) * 100)}%`,
+                        animationDelay: `${index * 0.07}s`,
+                      }}
+                    />
+                    <span
+                      className="bh-finance-bar is-out"
+                      style={{
+                        height: `${Math.max(3, (month.poinKeluar / maxValue) * 100)}%`,
+                        animationDelay: `${index * 0.07 + 0.08}s`,
+                      }}
+                    />
+                  </span>
+                  <span className="bh-finance-month">{month.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="bh-finance-legend">
+          <span>
+            <i className="is-in" /> Poin masuk (setor)
+          </span>
+          <span>
+            <i className="is-out" /> Poin keluar (tukar/sedekah)
+          </span>
+        </div>
+
+        <div className="bh-finance-summary">
+          <div>
+            <span>Total Masuk</span>
+            <strong className="is-in">+{formatValue(totalMasuk, unit)}</strong>
+          </div>
+          <div>
+            <span>Total Keluar</span>
+            <strong className="is-out">-{formatValue(totalKeluar, unit)}</strong>
+          </div>
+          <div>
+            <span>Saldo Bersih</span>
+            <strong>
+              {unit === 'rupiah'
+                ? `Rp${(animatedNet * 10).toLocaleString('id-ID')}`
+                : `${animatedNet.toLocaleString('id-ID')} poin`}
+            </strong>
+          </div>
+        </div>
+      </div>
+
+      <div className="bh-finance-card bh-finance-notes">
+        <div className="bh-finance-head">
+          <div>
+            <strong>Catatan Keuangan Bulanan</strong>
+            <span>Tersimpan otomatis di perangkat ini</span>
+          </div>
+          <span className="bh-finance-month-chip">
+            {selected.label} {selected.year}
+          </span>
+        </div>
+
+        <div className="bh-finance-month-tabs">
+          {months.map((month) => (
+            <button
+              type="button"
+              key={month.key}
+              className={month.key === selected.key ? 'is-active' : ''}
+              onClick={() => setSelectedKey(month.key)}
+            >
+              {month.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="bh-finance-month-stats">
+          <div>
+            <span>Pemasukan</span>
+            <strong className="is-in">+{formatValue(selected.poinMasuk, unit)}</strong>
+          </div>
+          <div>
+            <span>Pengeluaran</span>
+            <strong className="is-out">-{formatValue(selected.poinKeluar, unit)}</strong>
+          </div>
+          <div>
+            <span>Saldo</span>
+            <strong>{formatValue(selected.poinMasuk - selected.poinKeluar, unit)}</strong>
+          </div>
+        </div>
+
+        <label className="bh-finance-note-label" htmlFor="bh-finance-note">
+          Catatan {selected.label} {selected.year}
+        </label>
+        <textarea
+          id="bh-finance-note"
+          className="bh-finance-note-input"
+          value={draft}
+          onChange={(event) =>
+            setDrafts((previous) => ({ ...previous, [selected.key]: event.target.value }))
+          }
+          placeholder="Tulis catatan keuangan bulan ini..."
+          rows={3}
+        />
+        <button
+          type="button"
+          className={`bh-finance-save ${justSaved ? 'is-saved' : ''}`}
+          onClick={handleSave}
+        >
+          {justSaved ? '✓ Catatan Tersimpan' : 'Simpan Catatan'}
+        </button>
+
+        <div className="bh-finance-note-list">
+          {months
+            .filter((month) => (notes[month.key] ?? month.catatan ?? '').trim())
+            .map((month, index) => (
+              <button
+                type="button"
+                key={month.key}
+                className={`bh-finance-note-item ${month.key === selected.key ? 'is-selected' : ''}`}
+                onClick={() => setSelectedKey(month.key)}
+                style={{ animationDelay: `${index * 0.06}s` }}
+              >
+                <span className="bh-finance-note-month">{month.label}</span>
+                <span className="bh-finance-note-text">{notes[month.key] ?? month.catatan}</span>
+              </button>
+            ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default MonthlyFinance;

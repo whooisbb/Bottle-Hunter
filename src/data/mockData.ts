@@ -1,9 +1,9 @@
-import {
+import type {
   ActivityItem,
-  BatchSale,
   BottleCategory,
   CommunityPool,
   HuntingSpot,
+  MonthlyFinanceEntry,
   PickupRequest,
   RWLedger,
   SembakoItem,
@@ -357,3 +357,55 @@ export const INITIAL_LEDGER: RWLedger = {
     },
   ],
 };
+
+// Riwayat arus poin per bulan. Bulan berjalan dihitung ulang dari aktivitas nyata.
+export const MONTHLY_FINANCE_HISTORY: MonthlyFinanceEntry[] = [
+  {
+    key: '2026-06',
+    label: 'Jun',
+    year: 2026,
+    poinMasuk: 3200,
+    poinKeluar: 1100,
+    catatan: 'Mulai ikut Bank Sampah RW 05. Fokus kumpul botol PET dari rumah.',
+  },
+  {
+    key: '2026-07',
+    label: 'Jul',
+    year: 2026,
+    poinMasuk: 4500,
+    poinKeluar: 1800,
+    catatan: 'Bonus pipih & bersih mulai rutin. Tukar sabun pertama kali.',
+  },
+  {
+    key: '2026-08',
+    label: 'Agu',
+    year: 2026,
+    poinMasuk: 3800,
+    poinKeluar: 2400,
+    catatan: 'Bulan Lebaran, banyak botol dari kerabat. Sedekah poin untuk lansia.',
+  },
+  {
+    key: '2026-09',
+    label: 'Sep',
+    year: 2026,
+    poinMasuk: 5600,
+    poinKeluar: 1500,
+    catatan: 'Setor kaleng alumunium paling banyak. Saldo poin mulai stabil.',
+  },
+  {
+    key: '2026-10',
+    label: 'Okt',
+    year: 2026,
+    poinMasuk: 4900,
+    poinKeluar: 3200,
+    catatan: 'Tukar paket sembako besar untuk stok dapur keluarga.',
+  },
+  {
+    key: '2026-11',
+    label: 'Nov',
+    year: 2026,
+    poinMasuk: 0,
+    poinKeluar: 0,
+    catatan: 'Catatan bulan ini bisa diperbarui kapan saja.',
+  },
+];
