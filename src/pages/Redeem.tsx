@@ -31,7 +31,9 @@ import React, { useState } from 'react';
 import QrScanFrame from '../components/QrScanFrame';
 import VoucherCelebration from '../components/VoucherCelebration';
 import { useApp } from '../context/AppContext';
+import { useAnimatedNumber } from '../hooks/useAnimatedNumber';
 import type { SembakoItem } from '../types';
+import './Redeem.css';
 
 const Redeem: React.FC = () => {
   const {
@@ -80,6 +82,8 @@ const Redeem: React.FC = () => {
     100,
     Math.round((communityPool.collectedPoints / communityPool.targetPoints) * 100)
   );
+  const animatedCollected = useAnimatedNumber(communityPool.collectedPoints);
+  const animatedPoolPercent = useAnimatedNumber(poolPercent, 1100);
 
   return (
     <IonPage>
@@ -434,27 +438,38 @@ const Redeem: React.FC = () => {
                   </p>
 
                   {/* Progress Bar & Metric */}
-                  <div style={{ background: '#F8FAFC', padding: '14px', borderRadius: '14px', border: '1px solid #E2E8F0' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', marginBottom: '6px' }}>
-                      <span style={{ color: '#64748B', fontWeight: '600' }}>Terkumpul:</span>
-                      <span style={{ fontWeight: '800', color: '#DC2626' }}>
-                        {communityPool.collectedPoints.toLocaleString('id-ID')} /{' '}
-                        {communityPool.targetPoints.toLocaleString('id-ID')} Poin ({poolPercent}%)
-                      </span>
-                    </div>
+                  <div className="bh-donation-progress" style={{ background: '#F8FAFC', padding: '14px', borderRadius: '14px', border: '1px solid #E2E8F0' }}>
+                    <div key={`donasi-${communityPool.collectedPoints}`} className="bh-donation-inner">
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', marginBottom: '6px' }}>
+                        <span style={{ color: '#64748B', fontWeight: '600' }}>Terkumpul:</span>
+                        <span style={{ fontWeight: '800', color: '#DC2626' }}>
+                          {animatedCollected.toLocaleString('id-ID')} /{' '}
+                          {communityPool.targetPoints.toLocaleString('id-ID')} Poin ({animatedPoolPercent}%)
+                        </span>
+                      </div>
 
-                    <IonProgressBar
-                      value={communityPool.collectedPoints / communityPool.targetPoints}
-                      color="danger"
-                      style={{ height: '10px', borderRadius: '5px' }}
-                    />
+                      <div className="bh-donation-track">
+                        <IonProgressBar
+                          value={communityPool.collectedPoints / communityPool.targetPoints}
+                          color="danger"
+                          style={{ height: '10px', borderRadius: '5px' }}
+                        />
+                        <span
+                          className="bh-donation-heart"
+                          style={{ left: `calc(${animatedPoolPercent}% - 9px)` }}
+                          aria-hidden="true"
+                        >
+                          ❤️
+                        </span>
+                      </div>
 
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: '#64748B', marginTop: '8px' }}>
-                      <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                        <IonIcon icon={peopleOutline} />
-                        {communityPool.donorCount} Warga Sudah Sedekah
-                      </span>
-                      <span>Target: 20 Paket Beras</span>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: '#64748B', marginTop: '8px' }}>
+                        <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                          <IonIcon icon={peopleOutline} />
+                          {communityPool.donorCount} Warga Sudah Sedekah
+                        </span>
+                        <span>Target: 20 Paket Beras</span>
+                      </div>
                     </div>
                   </div>
 

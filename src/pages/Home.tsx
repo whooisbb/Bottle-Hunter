@@ -30,9 +30,12 @@ import { QRCodeSVG } from 'qrcode.react';
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
+import LevelUpOverlay from '../components/LevelUpOverlay';
 import QrScanFrame from '../components/QrScanFrame';
 import RewardProgress from '../components/RewardProgress';
+import WargaLevelCard from '../components/WargaLevelCard';
 import { useApp } from '../context/AppContext';
+import { getLevelInfo } from '../data/levels';
 import { useAnimatedNumber } from '../hooks/useAnimatedNumber';
 import './Home.css';
 
@@ -42,8 +45,12 @@ const Home: React.FC = () => {
   const { currentUser, currentRole, activities, sembakoItems, logout } = useApp();
   const navigate = useNavigate();
   const animatedPoints = useAnimatedNumber(currentUser.points);
+  const levelInfo = getLevelInfo(currentUser.points);
+  const currentLevel = levelInfo.current.level;
   const [celebrating, setCelebrating] = useState(false);
+  const [levelUp, setLevelUp] = useState(false);
   const previousSnapshot = useRef({ points: currentUser.points, role: currentRole });
+  const previousLevelSnapshot = useRef({ role: currentRole, level: currentLevel });
 
   useEffect(() => {
     const previous = previousSnapshot.current;
@@ -56,6 +63,18 @@ const Home: React.FC = () => {
       return () => window.clearTimeout(timeout);
     }
   }, [currentUser.points, currentRole]);
+
+  useEffect(() => {
+    const previous = previousLevelSnapshot.current;
+    previousLevelSnapshot.current = { role: currentRole, level: currentLevel };
+
+    // Show the banner only when the same user actually reaches a new level.
+    if (previous.role === currentRole && currentLevel > previous.level) {
+      setLevelUp(true);
+      const timeout = window.setTimeout(() => setLevelUp(false), 2400);
+      return () => window.clearTimeout(timeout);
+    }
+  }, [currentLevel, currentRole]);
 
   const handleLogout = () => {
     logout();
@@ -88,6 +107,8 @@ const Home: React.FC = () => {
 
   return (
     <IonPage>
+      <LevelUpOverlay visible={levelUp} level={levelInfo.current.level} levelName={levelInfo.current.name} />
+
       <IonHeader className="ion-no-border">
         <IonToolbar style={{ '--background': '#FFFFFF', borderBottom: '1px solid #E2E8F0', padding: '4px 12px' } as React.CSSProperties}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -270,6 +291,9 @@ const Home: React.FC = () => {
               </div>
             </IonCardContent>
           </IonCard>
+
+          {/* Warga level based on total points */}
+          <WargaLevelCard points={currentUser.points} />
 
           {/* Gamified progress towards the next redeemable reward */}
           <RewardProgress points={currentUser.points} items={sembakoItems} />

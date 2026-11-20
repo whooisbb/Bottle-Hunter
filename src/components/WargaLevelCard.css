@@ -1,0 +1,132 @@
+.bh-level-card {
+  margin: 0 4px 14px !important;
+  border: 1px solid #ddd6fe !important;
+  background: linear-gradient(120deg, #faf5ff 0%, #ffffff 70%) !important;
+  box-shadow: 0 5px 16px rgba(124, 58, 237, 0.07) !important;
+  animation: bh-level-enter 0.5s ease-out both;
+}
+
+.bh-level-content {
+  padding: 12px 16px 10px;
+}
+
+.bh-level-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bh-level-medal {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+}
+
+.bh-level-identity {
+  min-width: 0;
+  flex: 1;
+}
+
+.bh-level-eyebrow {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #7c3aed;
+}
+
+.bh-level-name {
+  font-size: 15px;
+  font-weight: 800;
+  color: #1e293b;
+  line-height: 1.2;
+}
+
+.bh-level-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  background: #ede9fe;
+  color: #6d28d9;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 5px 8px;
+  border-radius: 999px;
+}
+
+.bh-level-track {
+  position: relative;
+  height: 10px;
+  margin: 14px 12px 10px;
+  border-radius: 999px;
+  background: #ede9fe;
+  overflow: visible;
+}
+
+.bh-level-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #7c3aed, #a78bfa 70%, #ddd6fe);
+  box-shadow: 0 0 10px rgba(124, 58, 237, 0.35);
+}
+
+.bh-level-star {
+  position: absolute;
+  top: -11px;
+  font-size: 19px;
+  line-height: 1;
+  animation: bh-level-bob 1.9s ease-in-out infinite;
+}
+
+.bh-level-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: #64748b;
+}
+
+.bh-level-footer strong {
+  color: #6d28d9;
+}
+
+.bh-level-points {
+  font-weight: 800;
+  color: #475569;
+  white-space: nowrap;
+}
+
+@keyframes bh-level-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bh-level-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-8deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(8deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bh-level-card,
+  .bh-level-star {
+    animation: none;
+  }
+}

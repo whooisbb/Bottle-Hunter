@@ -1,0 +1,55 @@
+.bh-donation-inner {
+  animation: bh-donation-flash 0.9s ease-out both;
+}
+
+.bh-donation-track {
+  position: relative;
+}
+
+.bh-donation-track ion-progress-bar {
+  --buffer-background: #fee2e2;
+  --progress-background: linear-gradient(90deg, #dc2626, #f87171);
+  overflow: visible;
+}
+
+.bh-donation-heart {
+  position: absolute;
+  top: -9px;
+  left: 71%;
+  font-size: 17px;
+  line-height: 1;
+  animation: bh-donation-heartbeat 1.6s ease-in-out infinite;
+}
+
+@keyframes bh-donation-flash {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.985);
+    filter: brightness(1.15);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
+
+@keyframes bh-donation-heartbeat {
+  0%,
+  100% {
+    transform: scale(1) translateY(0);
+  }
+  30% {
+    transform: scale(1.25) translateY(-2px);
+  }
+  60% {
+    transform: scale(1.05) translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bh-donation-inner,
+  .bh-donation-heart {
+    animation: none;
+  }
+}
