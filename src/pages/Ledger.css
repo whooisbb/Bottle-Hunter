@@ -1,0 +1,65 @@
+.bh-allocation-block {
+  animation: bh-ledger-rise 0.5s ease-out both;
+}
+
+.bh-allocation-bar {
+  height: 8px;
+  border-radius: 4px;
+  background: #f1f5f9;
+  overflow: hidden;
+}
+
+.bh-allocation-fill {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  transform-origin: left center;
+  animation: bh-allocation-fill 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.bh-allocation-block:nth-child(1) .bh-allocation-fill {
+  background: linear-gradient(90deg, #16a34a, #4ade80);
+  animation-delay: 0.1s;
+}
+
+.bh-allocation-block:nth-child(2) .bh-allocation-fill {
+  background: linear-gradient(90deg, #f59e0b, #fcd34d);
+  animation-delay: 0.22s;
+}
+
+.bh-allocation-block:nth-child(3) .bh-allocation-fill {
+  background: linear-gradient(90deg, #64748b, #cbd5e1);
+  animation-delay: 0.34s;
+}
+
+.bh-batch-card {
+  animation: bh-ledger-rise 0.5s ease-out both;
+}
+
+@keyframes bh-allocation-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes bh-ledger-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bh-allocation-block,
+  .bh-allocation-fill,
+  .bh-batch-card {
+    animation: none;
+  }
+}

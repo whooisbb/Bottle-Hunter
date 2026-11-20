@@ -1,0 +1,141 @@
+.bh-impact-card {
+  margin: 0 4px 16px;
+  padding: 14px 14px 12px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #ecfdf5 0%, #f0fdfa 55%, #ffffff 100%);
+  border: 1px solid #a7f3d0;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.08);
+  animation: bh-impact-enter 0.55s ease-out both;
+}
+
+.bh-impact-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 12px;
+}
+
+.bh-impact-heading strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 800;
+  color: #065f46;
+}
+
+.bh-impact-heading span:not(.bh-impact-shine) {
+  display: block;
+  font-size: 11px;
+  color: #0f766e;
+  margin-top: 1px;
+}
+
+.bh-impact-shine {
+  font-size: 20px;
+  color: #10b981;
+  animation: bh-impact-twinkle 2s ease-in-out infinite;
+}
+
+.bh-impact-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.bh-impact-item {
+  background: #ffffff;
+  border-radius: 13px;
+  padding: 10px 6px 9px;
+  text-align: center;
+  border: 1px solid #d1fae5;
+  box-shadow: 0 2px 7px rgba(15, 118, 110, 0.05);
+  animation: bh-impact-pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.bh-impact-icon {
+  width: 28px;
+  height: 28px;
+  margin: 0 auto 5px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+}
+
+.bh-impact-item.is-green .bh-impact-icon {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.bh-impact-item.is-teal .bh-impact-icon {
+  background: #ccfbf1;
+  color: #0f766e;
+}
+
+.bh-impact-item.is-lime .bh-impact-icon {
+  background: #ecfccb;
+  color: #4d7c0f;
+}
+
+.bh-impact-value {
+  font-size: 18px;
+  font-weight: 800;
+  color: #065f46;
+  letter-spacing: -0.4px;
+  line-height: 1.15;
+}
+
+.bh-impact-value small {
+  font-size: 10px;
+  font-weight: 700;
+  color: #0f766e;
+}
+
+.bh-impact-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: #64748b;
+  margin-top: 3px;
+}
+
+@keyframes bh-impact-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bh-impact-pop {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes bh-impact-twinkle {
+  0%,
+  100% {
+    transform: rotate(-12deg) scale(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: rotate(14deg) scale(1.25);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bh-impact-card,
+  .bh-impact-item,
+  .bh-impact-shine {
+    animation: none;
+  }
+}

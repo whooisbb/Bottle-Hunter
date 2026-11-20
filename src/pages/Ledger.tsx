@@ -10,32 +10,40 @@ import {
   IonGrid,
   IonHeader,
   IonIcon,
-  IonItem,
-  IonLabel,
-  IonList,
   IonPage,
-  IonProgressBar,
   IonRow,
   IonText,
   IonToolbar,
 } from '@ionic/react';
 import {
   cashOutline,
-  checkmarkDoneCircleOutline,
-  cubeOutline,
   documentTextOutline,
   earthOutline,
-  leafOutline,
-  peopleOutline,
   pieChartOutline,
   scaleOutline,
   shieldCheckmarkOutline,
 } from 'ionicons/icons';
 import React from 'react';
+
+import AllocationDonut from '../components/AllocationDonut';
+import ImpactStats from '../components/ImpactStats';
 import { useApp } from '../context/AppContext';
+import { useAnimatedNumber } from '../hooks/useAnimatedNumber';
+import './Ledger.css';
 
 const Ledger: React.FC = () => {
   const { ledger } = useApp();
+  const animatedKg = useAnimatedNumber(ledger.totalKgCollected, 1100);
+  const animatedRevenue = useAnimatedNumber(ledger.totalRevenue, 1200);
+  const animatedSembako = useAnimatedNumber(ledger.allocations.sembakoAndPoints.amount, 1200);
+  const animatedOfficer = useAnimatedNumber(ledger.allocations.officerIncentive.amount, 1200);
+  const animatedOperational = useAnimatedNumber(ledger.allocations.operationalRW.amount, 1200);
+
+  const donutSegments = [
+    { label: 'Sembako & Poin', percent: ledger.allocations.sembakoAndPoints.percent, color: '#16a34a' },
+    { label: 'Insentif Petugas', percent: ledger.allocations.officerIncentive.percent, color: '#f59e0b' },
+    { label: 'Kas Operasional', percent: ledger.allocations.operationalRW.percent, color: '#64748b' },
+  ];
 
   return (
     <IonPage>
@@ -100,6 +108,9 @@ const Ledger: React.FC = () => {
             </p>
           </div>
 
+          {/* Animated environmental impact */}
+          <ImpactStats totalKg={ledger.totalKgCollected} />
+
           {/* Summary Metrics Cards */}
           <div style={{ margin: '0 4px 18px' }}>
             <IonGrid className="ion-no-padding">
@@ -127,7 +138,7 @@ const Ledger: React.FC = () => {
                         letterSpacing: '-0.5px',
                       }}
                     >
-                      {ledger.totalKgCollected}{' '}
+                      {animatedKg}{' '}
                       <span style={{ fontSize: '16px', fontWeight: '600' }}>Kg</span>
                     </div>
                     <div style={{ fontSize: '11px', color: '#64748B' }}>Bulan {ledger.month}</div>
@@ -157,7 +168,7 @@ const Ledger: React.FC = () => {
                         letterSpacing: '-0.5px',
                       }}
                     >
-                      Rp{ledger.totalRevenue.toLocaleString('id-ID')}
+                      Rp{animatedRevenue.toLocaleString('id-ID')}
                     </div>
                     <div style={{ fontSize: '11px', color: '#64748B' }}>Dari Mitra Daur Ulang</div>
                   </div>
@@ -189,10 +200,12 @@ const Ledger: React.FC = () => {
             </IonCardHeader>
 
             <IonCardContent>
+              <AllocationDonut total={ledger.totalRevenue} segments={donutSegments} />
+
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
 
                 {/* 70% Sembako */}
-                <div>
+                <div className="bh-allocation-block">
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                       <span
@@ -209,21 +222,19 @@ const Ledger: React.FC = () => {
                       </span>
                     </div>
                     <span style={{ fontWeight: '800', fontSize: '14px', color: '#16A34A' }}>
-                      Rp{ledger.allocations.sembakoAndPoints.amount.toLocaleString('id-ID')}
+                      Rp{animatedSembako.toLocaleString('id-ID')}
                     </span>
                   </div>
-                  <IonProgressBar
-                    value={0.7}
-                    color="success"
-                    style={{ height: '8px', borderRadius: '4px' }}
-                  />
+                  <div className="bh-allocation-bar">
+                    <span className="bh-allocation-fill" style={{ width: '70%' }} />
+                  </div>
                   <div style={{ fontSize: '12px', color: '#64748B', marginTop: '4px' }}>
                     {ledger.allocations.sembakoAndPoints.description}
                   </div>
                 </div>
 
                 {/* 20% Insentif Petugas */}
-                <div>
+                <div className="bh-allocation-block">
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                       <span
@@ -240,21 +251,19 @@ const Ledger: React.FC = () => {
                       </span>
                     </div>
                     <span style={{ fontWeight: '800', fontSize: '14px', color: '#D97706' }}>
-                      Rp{ledger.allocations.officerIncentive.amount.toLocaleString('id-ID')}
+                      Rp{animatedOfficer.toLocaleString('id-ID')}
                     </span>
                   </div>
-                  <IonProgressBar
-                    value={0.2}
-                    color="warning"
-                    style={{ height: '8px', borderRadius: '4px' }}
-                  />
+                  <div className="bh-allocation-bar">
+                    <span className="bh-allocation-fill" style={{ width: '20%' }} />
+                  </div>
                   <div style={{ fontSize: '12px', color: '#64748B', marginTop: '4px' }}>
                     {ledger.allocations.officerIncentive.description}
                   </div>
                 </div>
 
                 {/* 10% Operasional RW */}
-                <div>
+                <div className="bh-allocation-block">
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                       <span
@@ -271,14 +280,12 @@ const Ledger: React.FC = () => {
                       </span>
                     </div>
                     <span style={{ fontWeight: '800', fontSize: '14px', color: '#475569' }}>
-                      Rp{ledger.allocations.operationalRW.amount.toLocaleString('id-ID')}
+                      Rp{animatedOperational.toLocaleString('id-ID')}
                     </span>
                   </div>
-                  <IonProgressBar
-                    value={0.1}
-                    color="medium"
-                    style={{ height: '8px', borderRadius: '4px' }}
-                  />
+                  <div className="bh-allocation-bar">
+                    <span className="bh-allocation-fill" style={{ width: '10%' }} />
+                  </div>
                   <div style={{ fontSize: '12px', color: '#64748B', marginTop: '4px' }}>
                     {ledger.allocations.operationalRW.description}
                   </div>
@@ -303,10 +310,12 @@ const Ledger: React.FC = () => {
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              {ledger.batches.map((batch) => (
+              {ledger.batches.map((batch, index) => (
                 <IonCard
                   key={batch.id}
+                  className="bh-batch-card"
                   style={{
+                    animationDelay: `${0.1 + index * 0.12}s`,
                     margin: 0,
                     borderRadius: '14px',
                     border: '1px solid #E2E8F0',
