@@ -1,0 +1,293 @@
+.bh-radar-card {
+  margin: 0 4px 14px;
+  padding: 13px 14px 14px;
+  border-radius: 18px;
+  background: linear-gradient(150deg, #f0fdf4, #ffffff 65%);
+  border: 1px solid #bbf7d0;
+  box-shadow: 0 4px 14px rgba(22, 163, 74, 0.07);
+  animation: bh-radar-enter 0.5s ease-out both;
+}
+
+.bh-radar-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.bh-radar-head strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 800;
+  color: #14532d;
+}
+
+.bh-radar-head span:not(.bh-radar-count) {
+  display: block;
+  font-size: 11px;
+  color: #15803d;
+  margin-top: 1px;
+}
+
+.bh-radar-count {
+  flex-shrink: 0;
+  background: #dcfce7;
+  color: #15803d;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 5px 8px;
+  border-radius: 999px;
+}
+
+.bh-radar-map {
+  position: relative;
+  width: 100%;
+  height: 210px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: radial-gradient(circle at center, #ecfdf5 0%, #f7fee7 55%, #ffffff 100%);
+  border: 1px solid #dcfce7;
+}
+
+.bh-radar-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border: 1px dashed #86efac;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.bh-radar-ring.is-outer {
+  width: 190px;
+  height: 190px;
+}
+
+.bh-radar-ring.is-inner {
+  width: 110px;
+  height: 110px;
+}
+
+.bh-radar-cross {
+  position: absolute;
+  background: #dcfce7;
+}
+
+.bh-radar-cross.is-h {
+  top: 50%;
+  left: 8%;
+  right: 8%;
+  height: 1px;
+}
+
+.bh-radar-cross.is-v {
+  left: 50%;
+  top: 8%;
+  bottom: 8%;
+  width: 1px;
+}
+
+.bh-radar-sweep {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 190px;
+  height: 190px;
+  margin: -95px 0 0 -95px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, rgba(34, 197, 94, 0.32), transparent 62deg);
+  animation: bh-radar-sweep 4s linear infinite;
+}
+
+.bh-radar-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 10px;
+  font-weight: 900;
+  color: #16a34a;
+  letter-spacing: 1px;
+  background: #ffffff;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid #bbf7d0;
+}
+
+.bh-radar-marker {
+  position: absolute;
+  width: 38px;
+  height: 38px;
+  margin: -19px 0 0 -19px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  transform-origin: center;
+  animation: bh-radar-pin 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+
+.bh-radar-pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(34, 197, 94, 0.22);
+  animation: bh-radar-pulse 2s ease-out infinite;
+}
+
+.bh-radar-marker.is-full .bh-radar-pulse {
+  background: rgba(245, 158, 11, 0.25);
+}
+
+.bh-radar-pin {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  margin: 3px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid #16a34a;
+  box-shadow: 0 3px 8px rgba(22, 163, 74, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.bh-radar-marker.is-full .bh-radar-pin {
+  border-color: #f59e0b;
+}
+
+.bh-radar-marker.is-selected .bh-radar-pin {
+  transform: scale(1.2);
+  box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.18), 0 4px 10px rgba(22, 163, 74, 0.3);
+}
+
+.bh-radar-detail {
+  margin-top: 11px;
+  padding: 11px 12px;
+  border-radius: 13px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  animation: bh-radar-detail 0.35s ease-out both;
+}
+
+.bh-radar-detail-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bh-radar-detail-head strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 800;
+  color: #1e293b;
+}
+
+.bh-radar-detail-head span:not(.bh-radar-status) {
+  display: block;
+  font-size: 11px;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.bh-radar-status {
+  flex-shrink: 0;
+  font-size: 10px;
+  font-weight: 800;
+  color: #15803d;
+  background: #dcfce7;
+  padding: 4px 7px;
+  border-radius: 999px;
+}
+
+.bh-radar-status.is-full {
+  color: #b45309;
+  background: #fef3c7;
+}
+
+.bh-radar-capacity {
+  height: 7px;
+  margin: 9px 0 7px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  overflow: hidden;
+}
+
+.bh-radar-capacity-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #16a34a, #86efac);
+  transition: width 0.5s ease;
+}
+
+.bh-radar-note {
+  font-size: 11px;
+  color: #475569;
+  line-height: 1.35;
+}
+
+@keyframes bh-radar-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bh-radar-sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes bh-radar-pulse {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+@keyframes bh-radar-pin {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes bh-radar-detail {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bh-radar-card,
+  .bh-radar-sweep,
+  .bh-radar-pulse,
+  .bh-radar-marker,
+  .bh-radar-detail {
+    animation: none;
+  }
+}

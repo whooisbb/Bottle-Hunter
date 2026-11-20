@@ -36,6 +36,7 @@ import {
 } from 'ionicons/icons';
 import React, { useState } from 'react';
 
+import DropPointRadar from '../components/DropPointRadar';
 import PickupTracker from '../components/PickupTracker';
 import PointCalculator from '../components/PointCalculator';
 import { useApp } from '../context/AppContext';
@@ -384,6 +385,8 @@ const Setor: React.FC = () => {
                 <p style={{ fontSize: '13px', color: '#64748B', margin: '0 0 12px 0' }}>
                   Warga dapat menyetor langsung ke drop-box di pos ronda masing-masing RT
                 </p>
+
+                <DropPointRadar spots={HUNTING_SPOTS} />
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                   {HUNTING_SPOTS.map((spot) => {

@@ -31,6 +31,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import BadgeShelf from '../components/BadgeShelf';
+import FlyingPoints from '../components/FlyingPoints';
 import LevelUpOverlay from '../components/LevelUpOverlay';
 import QrScanFrame from '../components/QrScanFrame';
 import RewardProgress from '../components/RewardProgress';
@@ -50,6 +51,7 @@ const Home: React.FC = () => {
   const levelInfo = getLevelInfo(currentUser.points);
   const currentLevel = levelInfo.current.level;
   const [celebrating, setCelebrating] = useState(false);
+  const [gainedPoints, setGainedPoints] = useState(0);
   const [levelUp, setLevelUp] = useState(false);
   const previousSnapshot = useRef({ points: currentUser.points, role: currentRole });
   const previousLevelSnapshot = useRef({ role: currentRole, level: currentLevel });
@@ -60,6 +62,7 @@ const Home: React.FC = () => {
 
     // Only celebrate a real top-up, not a role switch.
     if (previous.role === currentRole && currentUser.points > previous.points) {
+      setGainedPoints(currentUser.points - previous.points);
       setCelebrating(true);
       const timeout = window.setTimeout(() => setCelebrating(false), 1800);
       return () => window.clearTimeout(timeout);
@@ -110,6 +113,7 @@ const Home: React.FC = () => {
   return (
     <IonPage>
       <LevelUpOverlay visible={levelUp} level={levelInfo.current.level} levelName={levelInfo.current.name} />
+      <FlyingPoints amount={gainedPoints} visible={celebrating} />
 
       <IonHeader className="ion-no-border">
         <IonToolbar style={{ '--background': '#FFFFFF', borderBottom: '1px solid #E2E8F0', padding: '4px 12px' } as React.CSSProperties}>

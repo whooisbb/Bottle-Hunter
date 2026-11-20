@@ -26,7 +26,7 @@ import {
   walletOutline,
 } from 'ionicons/icons';
 import { QRCodeSVG } from 'qrcode.react';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 import QrScanFrame from '../components/QrScanFrame';
 import VoucherCelebration from '../components/VoucherCelebration';
@@ -48,6 +48,14 @@ const Redeem: React.FC = () => {
   } = useApp();
 
   const [activeSegment, setActiveSegment] = useState<'sembako' | 'warung' | 'sedekah'>('sembako');
+  const [wishlist, setWishlist] = useState<string[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('bh_wishlist') ?? '[]') as string[];
+    } catch {
+      return [];
+    }
+  });
+  const [onlyWishlisted, setOnlyWishlisted] = useState(false);
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
   const [toastColor, setToastColor] = useState('success');
@@ -76,6 +84,16 @@ const Redeem: React.FC = () => {
       setToastColor('success');
       setShowToast(true);
     }
+  };
+
+  useEffect(() => {
+    localStorage.setItem('bh_wishlist', JSON.stringify(wishlist));
+  }, [wishlist]);
+
+  const toggleWishlist = (id: string) => {
+    setWishlist((previous) =>
+      previous.includes(id) ? previous.filter((item) => item !== id) : [...previous, id]
+    );
   };
 
   const poolPercent = Math.min(
@@ -181,6 +199,23 @@ const Redeem: React.FC = () => {
           {/* TAB 1: PAKET SEMBAKO RW */}
           {activeSegment === 'sembako' && (
             <div>
+              <div className="bh-wish-filters">
+                <button
+                  type="button"
+                  className={!onlyWishlisted ? 'is-active' : ''}
+                  onClick={() => setOnlyWishlisted(false)}
+                >
+                  Semua Hadiah
+                </button>
+                <button
+                  type="button"
+                  className={onlyWishlisted ? 'is-active' : ''}
+                  onClick={() => setOnlyWishlisted(true)}
+                >
+                  ❤️ Disimpan ({wishlist.length})
+                </button>
+              </div>
+
               <div
                 style={{
                   background: '#EFF6FF',
@@ -202,8 +237,11 @@ const Redeem: React.FC = () => {
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                {sembakoItems.map((item) => {
+                {sembakoItems
+                  .filter((item) => !onlyWishlisted || wishlist.includes(item.id))
+                  .map((item) => {
                   const canAfford = currentUser.points >= item.pointsCost;
+                  const isWished = wishlist.includes(item.id);
                   return (
                     <IonCard
                       key={item.id}
@@ -245,6 +283,15 @@ const Redeem: React.FC = () => {
                               </div>
                             </div>
                           </div>
+
+                          <button
+                            type="button"
+                            className={`bh-wish-heart ${isWished ? 'is-active' : ''}`}
+                            onClick={() => toggleWishlist(item.id)}
+                            aria-label={isWished ? 'Hapus dari favorit' : 'Simpan ke favorit'}
+                          >
+                            {isWished ? '❤️' : '🤍'}
+                          </button>
                         </div>
 
                         <div
