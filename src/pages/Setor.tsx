@@ -37,6 +37,7 @@ import {
 import React, { useState } from 'react';
 
 import PickupTracker from '../components/PickupTracker';
+import PointCalculator from '../components/PointCalculator';
 import { useApp } from '../context/AppContext';
 import { BOTTLE_CATEGORIES, HUNTING_SPOTS } from '../data/mockData';
 
@@ -99,13 +100,8 @@ const Setor: React.FC = () => {
     setShowToast(true);
   };
 
-  // Quick calculate preview for Petugas
   const activeCategory =
     BOTTLE_CATEGORIES.find((c) => c.id === selectedCategory) || BOTTLE_CATEGORIES[0];
-  const parsedWeight = parseFloat(weightKg) || 0;
-  const basePreviewPoints = Math.round(activeCategory.pointsPerKg * parsedWeight);
-  const bonusPreview = isCleanAndFlattened ? Math.round(basePreviewPoints * 0.2) : 0;
-  const totalPreview = basePreviewPoints + bonusPreview;
 
   // Filter pickups for resident
   const userPickups = pickupRequests.filter((p) => p.residentId === currentUser.id);
@@ -368,6 +364,9 @@ const Setor: React.FC = () => {
                   </div>
                 </div>
               )}
+
+              {/* Real-time point calculator with filling sack */}
+              <PointCalculator categories={BOTTLE_CATEGORIES} />
 
               {/* Card 2: Titik Kumpul & Radar Hunting Spot RW */}
               <div style={{ margin: '0 4px' }}>
@@ -647,44 +646,16 @@ const Setor: React.FC = () => {
                       />
                     </div>
 
-                    {/* Points Calculation Preview Box */}
-                    <div
-                      style={{
-                        background: '#FEF3C7',
-                        borderRadius: '12px',
-                        padding: '12px 14px',
-                        marginBottom: '18px',
-                        border: '1px solid #FCD34D',
-                      }}
-                    >
-                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: '#78350F' }}>
-                        <span>Poin Dasar ({parsedWeight} Kg × {activeCategory.pointsPerKg}):</span>
-                        <span style={{ fontWeight: '700' }}>{basePreviewPoints} Poin</span>
-                      </div>
-                      {isCleanAndFlattened && (
-                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: '#15803D', marginTop: '2px' }}>
-                          <span>Bonus Botol Pipih & Bersih (+20%):</span>
-                          <span style={{ fontWeight: '700' }}>+{bonusPreview} Poin</span>
-                        </div>
-                      )}
-                      <div
-                        style={{
-                          borderTop: '1px dashed #D97706',
-                          marginTop: '8px',
-                          paddingTop: '8px',
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          alignItems: 'center',
-                        }}
-                      >
-                        <span style={{ fontWeight: '800', fontSize: '15px', color: '#1E293B' }}>
-                          Total Poin yang Diterima Warga:
-                        </span>
-                        <span style={{ fontWeight: '800', fontSize: '20px', color: '#16A34A' }}>
-                          +{totalPreview.toLocaleString('id-ID')} Poin
-                        </span>
-                      </div>
-                    </div>
+                    {/* Live point calculator tied to the deposit form */}
+                    <PointCalculator
+                      categories={BOTTLE_CATEGORIES}
+                      weightKg={parseFloat(weightKg) || 0}
+                      categoryId={selectedCategory}
+                      bonus={isCleanAndFlattened}
+                      onWeightChange={(value) => setWeightKg(String(value))}
+                      onCategoryChange={setSelectedCategory}
+                      onBonusChange={setIsCleanAndFlattened}
+                    />
 
                     <IonButton
                       expand="block"

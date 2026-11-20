@@ -1,0 +1,159 @@
+.bh-badge-shelf {
+  margin: 0 4px 14px;
+  padding: 13px 14px 14px;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1px solid #e9d5ff;
+  box-shadow: 0 4px 14px rgba(124, 58, 237, 0.06);
+  animation: bh-badge-enter 0.5s ease-out both;
+}
+
+.bh-badge-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.bh-badge-heading strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 800;
+  color: #4c1d95;
+}
+
+.bh-badge-heading span:not(.bh-badge-counter) {
+  display: block;
+  font-size: 11px;
+  color: #7c3aed;
+  margin-top: 1px;
+}
+
+.bh-badge-counter {
+  flex-shrink: 0;
+  background: #ede9fe;
+  color: #6d28d9;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 5px 9px;
+  border-radius: 999px;
+}
+
+.bh-badge-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.bh-badge-item {
+  text-align: center;
+  padding: 9px 4px 8px;
+  border-radius: 13px;
+  background: #faf5ff;
+  border: 1px solid #ede9fe;
+  animation: bh-badge-pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.bh-badge-item.is-locked {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+  opacity: 0.72;
+}
+
+.bh-badge-medal {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  margin: 0 auto 5px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ede9fe, #ffffff);
+  border: 2px solid #c4b5fd;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bh-badge-item.is-unlocked .bh-badge-medal {
+  border-color: #a78bfa;
+  box-shadow: 0 0 12px rgba(139, 92, 246, 0.3);
+}
+
+.bh-badge-medal > span:first-child {
+  font-size: 22px;
+  line-height: 1;
+  animation: bh-badge-float 2.4s ease-in-out infinite;
+}
+
+.bh-badge-item.is-unlocked .bh-badge-medal > span:first-child {
+  animation: bh-badge-float 2s ease-in-out infinite;
+}
+
+.bh-badge-lock {
+  position: absolute;
+  right: -4px;
+  bottom: -3px;
+  font-size: 13px;
+}
+
+.bh-badge-name {
+  font-size: 11px;
+  font-weight: 800;
+  color: #4c1d95;
+  line-height: 1.15;
+}
+
+.bh-badge-item.is-locked .bh-badge-name {
+  color: #64748b;
+}
+
+.bh-badge-desc {
+  font-size: 9px;
+  color: #8b5cf6;
+  margin-top: 2px;
+  line-height: 1.15;
+}
+
+.bh-badge-item.is-locked .bh-badge-desc {
+  color: #94a3b8;
+}
+
+@keyframes bh-badge-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bh-badge-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6) rotate(-12deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+
+@keyframes bh-badge-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-5deg);
+  }
+  50% {
+    transform: translateY(-3px) rotate(5deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bh-badge-shelf,
+  .bh-badge-item,
+  .bh-badge-medal > span:first-child {
+    animation: none;
+  }
+}

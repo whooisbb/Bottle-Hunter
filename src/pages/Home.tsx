@@ -30,9 +30,11 @@ import { QRCodeSVG } from 'qrcode.react';
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
+import BadgeShelf from '../components/BadgeShelf';
 import LevelUpOverlay from '../components/LevelUpOverlay';
 import QrScanFrame from '../components/QrScanFrame';
 import RewardProgress from '../components/RewardProgress';
+import StreakCard from '../components/StreakCard';
 import WargaLevelCard from '../components/WargaLevelCard';
 import { useApp } from '../context/AppContext';
 import { getLevelInfo } from '../data/levels';
@@ -294,6 +296,10 @@ const Home: React.FC = () => {
 
           {/* Warga level based on total points */}
           <WargaLevelCard points={currentUser.points} />
+
+          {/* Daily deposit streak and achievement badges */}
+          <StreakCard activities={activities} />
+          <BadgeShelf points={currentUser.points} activities={activities} />
 
           {/* Gamified progress towards the next redeemable reward */}
           <RewardProgress points={currentUser.points} items={sembakoItems} />

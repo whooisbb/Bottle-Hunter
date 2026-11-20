@@ -1,0 +1,159 @@
+.bh-streak-card {
+  margin: 0 4px 14px;
+  padding: 13px 14px 12px;
+  border-radius: 18px;
+  background: linear-gradient(120deg, #fff7ed 0%, #ffffff 72%);
+  border: 1px solid #fed7aa;
+  box-shadow: 0 4px 14px rgba(249, 115, 22, 0.08);
+  animation: bh-streak-enter 0.5s ease-out both;
+}
+
+.bh-streak-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bh-streak-flame {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 13px;
+  background: #ffedd5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  transform-origin: bottom center;
+  animation: bh-streak-flicker 1.5s ease-in-out infinite;
+}
+
+.bh-streak-flame.is-hot {
+  background: #fed7aa;
+  box-shadow: 0 0 14px rgba(249, 115, 22, 0.35);
+}
+
+.bh-streak-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.bh-streak-title {
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #c2410c;
+}
+
+.bh-streak-number {
+  font-size: 23px;
+  font-weight: 900;
+  color: #9a3412;
+  line-height: 1.1;
+}
+
+.bh-streak-number span {
+  font-size: 11px;
+  font-weight: 700;
+  color: #ea580c;
+}
+
+.bh-streak-caption {
+  font-size: 11px;
+  color: #78716c;
+  margin-top: 2px;
+}
+
+.bh-streak-chip {
+  flex-shrink: 0;
+  align-self: flex-start;
+  background: #ffedd5;
+  color: #c2410c;
+  font-size: 9px;
+  font-weight: 800;
+  padding: 4px 7px;
+  border-radius: 999px;
+}
+
+.bh-streak-week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin-top: 13px;
+}
+
+.bh-streak-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  animation: bh-streak-pop 0.4s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.bh-streak-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #f5f5f4;
+  border: 2px solid #e7e5e4;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.bh-streak-dot.is-active {
+  background: linear-gradient(135deg, #f97316, #fbbf24);
+  border-color: #f97316;
+  box-shadow: 0 2px 7px rgba(249, 115, 22, 0.35);
+}
+
+.bh-streak-label {
+  font-size: 9px;
+  font-weight: 700;
+  color: #a8a29e;
+  white-space: nowrap;
+}
+
+@keyframes bh-streak-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bh-streak-flicker {
+  0%,
+  100% {
+    transform: scale(1) rotate(-4deg);
+  }
+  50% {
+    transform: scale(1.12) rotate(5deg);
+  }
+}
+
+@keyframes bh-streak-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bh-streak-card,
+  .bh-streak-flame,
+  .bh-streak-day {
+    animation: none;
+  }
+}

@@ -1,0 +1,263 @@
+.bh-calc {
+  margin: 0 4px 18px;
+  padding: 13px 14px 14px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 70%);
+  border: 1px solid #bbf7d0;
+  box-shadow: 0 4px 14px rgba(22, 163, 74, 0.07);
+  animation: bh-calc-enter 0.5s ease-out both;
+}
+
+.bh-calc-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.bh-calc-head strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 800;
+  color: #14532d;
+}
+
+.bh-calc-head span:not(.bh-calc-rate) {
+  display: block;
+  font-size: 11px;
+  color: #15803d;
+  margin-top: 1px;
+}
+
+.bh-calc-rate {
+  flex-shrink: 0;
+  background: #dcfce7;
+  color: #15803d;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 5px 8px;
+  border-radius: 999px;
+}
+
+.bh-calc-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.bh-calc-chip {
+  border: 1px solid #bbf7d0;
+  background: #ffffff;
+  color: #15803d;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 6px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.bh-calc-chip:active {
+  transform: scale(0.94);
+}
+
+.bh-calc-chip.is-selected {
+  background: #16a34a;
+  border-color: #16a34a;
+  color: #ffffff;
+  box-shadow: 0 3px 8px rgba(22, 163, 74, 0.25);
+}
+
+.bh-calc-body {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+.bh-calc-sack-wrap {
+  width: 92px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.bh-calc-sack {
+  position: relative;
+  width: 72px;
+  height: 88px;
+  border: 3px solid #16a34a;
+  border-top-width: 5px;
+  border-radius: 18px 18px 26px 26px;
+  background: #f7fee7;
+  overflow: hidden;
+  animation: bh-calc-bob 2.4s ease-in-out infinite;
+}
+
+.bh-calc-sack::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: 12px;
+  width: 42px;
+  height: 7px;
+  border-radius: 4px;
+  background: #16a34a;
+}
+
+.bh-calc-sack-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(180deg, #86efac, #22c55e);
+  transition: height 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.bh-calc-sack-fill span {
+  font-size: 22px;
+  line-height: 1;
+  margin-bottom: 4px;
+  animation: bh-calc-bottle 1.6s ease-in-out infinite;
+}
+
+.bh-calc-sack-label {
+  position: absolute;
+  bottom: 12px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 900;
+  color: #14532d;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9);
+}
+
+.bh-calc-capacity {
+  font-size: 10px;
+  font-weight: 800;
+  color: #15803d;
+  white-space: nowrap;
+}
+
+.bh-calc-result {
+  flex: 1;
+  min-width: 0;
+}
+
+.bh-calc-result-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.bh-calc-total {
+  font-size: 27px;
+  font-weight: 900;
+  color: #15803d;
+  letter-spacing: -0.8px;
+  line-height: 1.1;
+  margin: 1px 0 6px;
+}
+
+.bh-calc-total small {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.bh-calc-breakdown {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 10px;
+  color: #475569;
+  padding: 2px 0;
+}
+
+.bh-calc-breakdown strong {
+  color: #1e293b;
+}
+
+.bh-calc-breakdown.is-bonus,
+.bh-calc-breakdown.is-bonus strong {
+  color: #15803d;
+}
+
+.bh-calc-slider {
+  display: block;
+  margin-top: 9px;
+}
+
+.bh-calc-slider span {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  color: #64748b;
+  margin-bottom: 2px;
+}
+
+.bh-calc-slider input {
+  width: 100%;
+  accent-color: #16a34a;
+  cursor: pointer;
+}
+
+.bh-calc-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 7px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #475569;
+}
+
+.bh-calc-toggle input {
+  accent-color: #16a34a;
+}
+
+@keyframes bh-calc-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bh-calc-bob {
+  0%,
+  100% {
+    transform: rotate(-2deg) translateY(0);
+  }
+  50% {
+    transform: rotate(2deg) translateY(-3px);
+  }
+}
+
+@keyframes bh-calc-bottle {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-8deg);
+  }
+  50% {
+    transform: translateY(-3px) rotate(8deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bh-calc,
+  .bh-calc-sack,
+  .bh-calc-sack-fill span {
+    animation: none;
+  }
+}
