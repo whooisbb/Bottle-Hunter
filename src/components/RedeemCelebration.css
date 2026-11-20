@@ -1,0 +1,108 @@
+.bh-redeem-celebration {
+  position: fixed;
+  top: 78px;
+  left: 50%;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px 12px 14px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #047857, #10b981 60%, #6ee7b7);
+  color: #ffffff;
+  box-shadow: 0 14px 32px rgba(4, 120, 87, 0.42);
+  pointer-events: none;
+  transform: translateX(-50%);
+  animation: bh-redeem-in 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) both,
+    bh-redeem-out 0.4s ease-in 2s both;
+}
+
+.bh-redeem-gift {
+  font-size: 34px;
+  line-height: 1;
+  animation: bh-redeem-gift 0.9s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+
+.bh-redeem-copy {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  min-width: 0;
+}
+
+.bh-redeem-copy strong {
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.2px;
+}
+
+.bh-redeem-copy span {
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.92;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bh-redeem-celebration > span {
+  position: absolute;
+  top: 4px;
+  left: calc(10% + var(--i) * 10%);
+  font-size: 18px;
+  opacity: 0;
+  animation: bh-redeem-confetti 1.5s ease-out forwards;
+  animation-delay: calc(var(--i) * 55ms);
+}
+
+@keyframes bh-redeem-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-26px) scale(0.75);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+}
+
+@keyframes bh-redeem-out {
+  to {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-18px) scale(0.9);
+  }
+}
+
+@keyframes bh-redeem-gift {
+  0% {
+    transform: scale(0.2) rotate(-35deg);
+  }
+  60% {
+    transform: scale(1.3) rotate(12deg);
+  }
+  100% {
+    transform: scale(1) rotate(0);
+  }
+}
+
+@keyframes bh-redeem-confetti {
+  0% {
+    opacity: 0;
+    transform: translate(0, 8px) scale(0.5) rotate(0deg);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--x), -72px) scale(1.15) rotate(var(--r));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bh-redeem-celebration,
+  .bh-redeem-gift,
+  .bh-redeem-celebration > span {
+    animation: none;
+  }
+}

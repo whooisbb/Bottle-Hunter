@@ -29,6 +29,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import React, { useEffect, useState } from 'react';
 
 import QrScanFrame from '../components/QrScanFrame';
+import RedeemCelebration from '../components/RedeemCelebration';
 import VoucherCelebration from '../components/VoucherCelebration';
 import { useApp } from '../context/AppContext';
 import { useAnimatedNumber } from '../hooks/useAnimatedNumber';
@@ -56,6 +57,7 @@ const Redeem: React.FC = () => {
     }
   });
   const [onlyWishlisted, setOnlyWishlisted] = useState(false);
+  const [celebratedItem, setCelebratedItem] = useState<SembakoItem | null>(null);
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
   const [toastColor, setToastColor] = useState('success');
@@ -70,6 +72,8 @@ const Redeem: React.FC = () => {
       setToastMessage(`Berhasil menukar ${item.name}!`);
       setToastColor('success');
       setShowToast(true);
+      setCelebratedItem(item);
+      window.setTimeout(() => setCelebratedItem(null), 2400);
     }
   };
 
@@ -662,6 +666,8 @@ const Redeem: React.FC = () => {
             </IonButton>
           </div>
         </IonModal>
+
+        <RedeemCelebration item={celebratedItem} />
 
         <IonToast
           isOpen={showToast}

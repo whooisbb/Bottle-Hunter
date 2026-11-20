@@ -213,6 +213,7 @@ const Home: React.FC = () => {
               margin: '0 4px 16px',
             }}
           >
+            <span className="bh-hero-shine" aria-hidden="true" />
             <IonCardContent style={{ padding: '18px 16px' }}>
               {celebrating && (
                 <div className="bh-points-burst" aria-hidden="true">
@@ -236,7 +237,7 @@ const Home: React.FC = () => {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px', opacity: 0.9 }}>
-                    <IonIcon icon={walletOutline} style={{ fontSize: '18px' }} />
+                    <IonIcon className="bh-hero-wallet" icon={walletOutline} style={{ fontSize: '18px' }} />
                     <span style={{ fontSize: '14px', fontWeight: '600' }}>Tabungan Poin Daur Ulang</span>
                   </div>
                   <div
@@ -520,10 +521,21 @@ const Home: React.FC = () => {
               }}
             >
               <IonList lines="full" style={{ padding: 0 }}>
-                {activities.slice(0, 5).map((act) => {
+                {activities.slice(0, 5).map((act, index) => {
                   const isPositive = act.points > 0;
                   return (
-                    <IonItem key={act.id} style={{ '--padding-start': '14px', '--padding-end': '14px', '--min-height': '68px' } as React.CSSProperties}>
+                    <IonItem
+                      key={act.id}
+                      className={`bh-activity-row ${celebrating && index === 0 ? 'is-fresh' : ''}`}
+                      style={
+                        {
+                          '--padding-start': '14px',
+                          '--padding-end': '14px',
+                          '--min-height': '68px',
+                          animationDelay: `${index * 0.08}s`,
+                        } as React.CSSProperties
+                      }
+                    >
                       <div
                         slot="start"
                         style={{
