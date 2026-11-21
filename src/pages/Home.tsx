@@ -31,7 +31,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import BadgeShelf from '../components/BadgeShelf';
+import DailyQuests from '../components/DailyQuests';
 import FlyingPoints from '../components/FlyingPoints';
+import Leaderboard from '../components/Leaderboard';
 import LevelUpOverlay from '../components/LevelUpOverlay';
 import MonthlyFinance from '../components/MonthlyFinance';
 import QrScanFrame from '../components/QrScanFrame';
@@ -40,7 +42,7 @@ import StreakCard from '../components/StreakCard';
 import WargaLevelCard from '../components/WargaLevelCard';
 import { useApp } from '../context/AppContext';
 import { getLevelInfo } from '../data/levels';
-import { MONTHLY_FINANCE_HISTORY } from '../data/mockData';
+import { MONTHLY_FINANCE_HISTORY, RW_LEADERBOARD } from '../data/mockData';
 import { useAnimatedNumber } from '../hooks/useAnimatedNumber';
 import './Home.css';
 
@@ -55,6 +57,7 @@ const Home: React.FC = () => {
   const [celebrating, setCelebrating] = useState(false);
   const [gainedPoints, setGainedPoints] = useState(0);
   const [levelUp, setLevelUp] = useState(false);
+  const [qrFlipped, setQrFlipped] = useState(false);
   const previousSnapshot = useRef({ points: currentUser.points, role: currentRole });
   const previousLevelSnapshot = useRef({ role: currentRole, level: currentLevel });
 
@@ -314,73 +317,122 @@ const Home: React.FC = () => {
           {/* Gamified progress towards the next redeemable reward */}
           <RewardProgress points={currentUser.points} items={sembakoItems} />
 
-          {/* Personal QR Code Wallet Card */}
-          <IonCard
-            style={{
-              borderRadius: '20px',
-              border: '2px solid #E2E8F0',
-              background: '#FFFFFF',
-              boxShadow: '0 6px 18px rgba(30, 41, 59, 0.05)',
-              margin: '0 4px 18px',
-              textAlign: 'center',
-              padding: '16px 12px',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', marginBottom: '8px' }}>
-              <IonIcon icon={qrCodeOutline} style={{ fontSize: '22px', color: '#16A34A' }} />
-              <h2 style={{ fontSize: '18px', fontWeight: '800', color: '#1E293B', margin: 0 }}>
-                Kartu QR Warga Saya
-              </h2>
-            </div>
-            <p style={{ fontSize: '13px', color: '#64748B', margin: '0 0 16px 0', fontWeight: '500' }}>
-              Tunjukkan QR ini ke petugas saat setor botol di rumah atau drop-point
-            </p>
-
-            {/* QR Code Container with animated scan frame */}
-            <QrScanFrame>
-              <QRCodeSVG
-                value={`https://bottlehunter.rw05.id/user/${currentUser.qrCodeId}`}
-                size={180}
-                level="H"
-                includeMargin={false}
-              />
-            </QrScanFrame>
-
+          {/* Personal QR Code Wallet Card with 3D flip */}
+          <div className="bh-flip-scene">
             <div
-              style={{
-                marginTop: '12px',
-                fontSize: '14px',
-                fontWeight: '700',
-                letterSpacing: '1px',
-                color: '#1E293B',
-                background: '#F1F5F9',
-                display: 'inline-block',
-                padding: '4px 14px',
-                borderRadius: '8px',
+              className={`bh-flip-card ${qrFlipped ? 'is-flipped' : ''}`}
+              role="button"
+              tabIndex={0}
+              aria-label={qrFlipped ? 'Tampilkan QR code' : 'Tampilkan identitas warga'}
+              onClick={() => setQrFlipped((flipped) => !flipped)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  setQrFlipped((flipped) => !flipped);
+                }
               }}
             >
-              ID: {currentUser.qrCodeId}
-            </div>
+              <div className="bh-flip-face bh-flip-front">
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', marginBottom: '8px' }}>
+                  <IonIcon icon={qrCodeOutline} style={{ fontSize: '22px', color: '#16A34A' }} />
+                  <h2 style={{ fontSize: '18px', fontWeight: '800', color: '#1E293B', margin: 0 }}>
+                    Kartu QR Warga Saya
+                  </h2>
+                </div>
+                <p style={{ fontSize: '13px', color: '#64748B', margin: '0 0 16px 0', fontWeight: '500' }}>
+                  Tunjukkan QR ini ke petugas saat setor botol di rumah atau drop-point
+                </p>
 
-            <div style={{ marginTop: '12px' }}>
-              <span
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  background: '#DCFCE7',
-                  color: '#15803D',
-                  padding: '6px 14px',
-                  borderRadius: '20px',
-                  fontSize: '13px',
-                  fontWeight: '700',
-                }}
-              >
-                <IonIcon icon={sparklesOutline} />
-                Bonus Botol Pipih & Bersih +20% Poin!
-              </span>
+                <QrScanFrame>
+                  <QRCodeSVG
+                    value={`https://bottlehunter.rw05.id/user/${currentUser.qrCodeId}`}
+                    size={180}
+                    level="H"
+                    includeMargin={false}
+                  />
+                </QrScanFrame>
+
+                <div
+                  style={{
+                    marginTop: '12px',
+                    fontSize: '14px',
+                    fontWeight: '700',
+                    letterSpacing: '1px',
+                    color: '#1E293B',
+                    background: '#F1F5F9',
+                    display: 'inline-block',
+                    padding: '4px 14px',
+                    borderRadius: '8px',
+                  }}
+                >
+                  ID: {currentUser.qrCodeId}
+                </div>
+
+                <div style={{ marginTop: '12px' }}>
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      background: '#DCFCE7',
+                      color: '#15803D',
+                      padding: '6px 14px',
+                      borderRadius: '20px',
+                      fontSize: '13px',
+                      fontWeight: '700',
+                    }}
+                  >
+                    <IonIcon icon={sparklesOutline} />
+                    Bonus Botol Pipih & Bersih +20% Poin!
+                  </span>
+                </div>
+                <div className="bh-flip-hint">🔄 Ketuk untuk lihat identitas</div>
+              </div>
+
+              <div className="bh-flip-face bh-flip-back">
+                <div className="bh-flip-back-top">
+                  <span className="bh-flip-avatar">🙋‍♀️</span>
+                  <div>
+                    <div className="bh-flip-back-title">Identitas Warga</div>
+                    <div className="bh-flip-back-sub">RW 05 · Bank Sampah Hijau</div>
+                  </div>
+                </div>
+                <div className="bh-flip-back-name">{currentUser.name}</div>
+                <div className="bh-flip-back-id">{currentUser.qrCodeId}</div>
+                <div className="bh-flip-back-rows">
+                  <div>
+                    <span>Alamat</span>
+                    <strong>{currentUser.address}</strong>
+                  </div>
+                  <div>
+                    <span>RT / RW</span>
+                    <strong>{currentUser.rt} / {currentUser.rw}</strong>
+                  </div>
+                  <div>
+                    <span>Level</span>
+                    <strong>{levelInfo.current.name}</strong>
+                  </div>
+                  <div>
+                    <span>Saldo poin</span>
+                    <strong>{animatedPoints.toLocaleString('id-ID')} poin</strong>
+                  </div>
+                </div>
+                <div className="bh-flip-back-note">
+                  Tunukkan identitas ini jika QR tidak terbaca. Petugas akan memverifikasi secara manual.
+                </div>
+                <div className="bh-flip-hint">🔄 Ketuk untuk lihat QR</div>
+              </div>
             </div>
-          </IonCard>
+          </div>
+
+          {/* Daily quests and neighborhood leaderboard */}
+          <DailyQuests activities={activities} />
+          <Leaderboard
+            name={currentUser.name}
+            rt={currentUser.rt}
+            points={currentUser.points}
+            residents={RW_LEADERBOARD}
+          />
 
           {/* Quick Action Navigation Grid (Gaptek Friendly) */}
           <div style={{ margin: '0 4px 20px' }}>

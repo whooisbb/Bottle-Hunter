@@ -1,0 +1,302 @@
+.bh-quests {
+  margin: 0 4px 18px;
+}
+
+.bh-quests-card {
+  border-radius: 20px;
+  border: 1px solid #e2e8f0;
+  background: linear-gradient(160deg, #f0fdf4, #ffffff 62%);
+  box-shadow: 0 6px 18px rgba(30, 41, 59, 0.05);
+  padding: 15px 14px;
+  animation: bh-quests-enter 0.5s ease-out both;
+}
+
+.bh-quests-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.bh-quests-head strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+.bh-quests-head > div > span {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  color: #64748b;
+  margin-top: 2px;
+  text-transform: capitalize;
+}
+
+.bh-quests-chip {
+  flex-shrink: 0;
+  border-radius: 999px;
+  padding: 6px 10px;
+  background: #dcfce7;
+  color: #15803d;
+  font-size: 10px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.bh-quests-chip.is-done {
+  background: #fef3c7;
+  color: #b45309;
+  animation: bh-quests-chip 0.6s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+
+.bh-quests-overall {
+  padding: 10px 11px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid #dcfce7;
+  margin-bottom: 12px;
+}
+
+.bh-quests-overall-label,
+.bh-quests-overall-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bh-quests-overall-label span {
+  font-size: 11px;
+  font-weight: 800;
+  color: #334155;
+}
+
+.bh-quests-overall-label strong {
+  font-size: 13px;
+  font-weight: 900;
+  color: #15803d;
+}
+
+.bh-quests-overall-track,
+.bh-quest-track {
+  overflow: hidden;
+  border-radius: 999px;
+  background: #f1f5f9;
+}
+
+.bh-quests-overall-track {
+  height: 9px;
+  margin: 7px 0 6px;
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+
+.bh-quests-overall-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #22c55e, #16a34a, #4ade80);
+  background-size: 200% 100%;
+  animation: bh-quests-bar 0.9s cubic-bezier(0.2, 0.85, 0.25, 1) both,
+    bh-quests-shine 3s linear infinite;
+  transition: width 0.6s cubic-bezier(0.2, 0.85, 0.25, 1);
+}
+
+.bh-quests-overall-foot {
+  font-size: 9px;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.bh-quests-overall-foot span:first-child {
+  color: #15803d;
+}
+
+.bh-quests-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bh-quest {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 13px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  animation: bh-quests-fade 0.45s ease both;
+  transition: border-color 0.25s ease, background 0.25s ease;
+}
+
+.bh-quest.is-done {
+  border-color: #86efac;
+  background: #f7fef9;
+}
+
+.bh-quest-icon {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  line-height: 1;
+  background: #f1f5f9;
+}
+
+.bh-quest.is-done .bh-quest-icon {
+  background: #16a34a;
+  color: #ffffff;
+  font-size: 19px;
+  font-weight: 900;
+  animation: bh-quests-check 0.5s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+
+.bh-quest-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.bh-quest-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.bh-quest-title strong {
+  font-size: 11px;
+  font-weight: 900;
+  color: #1e293b;
+  line-height: 1.25;
+}
+
+.bh-quest-reward {
+  flex-shrink: 0;
+  font-size: 9px;
+  font-weight: 900;
+  color: #b45309;
+  background: #fef3c7;
+  padding: 3px 6px;
+  border-radius: 6px;
+}
+
+.bh-quest.is-done .bh-quest-reward {
+  color: #15803d;
+  background: #dcfce7;
+}
+
+.bh-quest-desc {
+  font-size: 9px;
+  color: #94a3b8;
+  margin: 2px 0 6px;
+  line-height: 1.3;
+}
+
+.bh-quest-track {
+  height: 6px;
+}
+
+.bh-quest-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #4ade80, #16a34a);
+  animation: bh-quests-bar 0.8s ease-out both;
+  transition: width 0.6s cubic-bezier(0.2, 0.85, 0.25, 1);
+}
+
+.bh-quest-progress {
+  font-size: 9px;
+  font-weight: 800;
+  color: #64748b;
+  margin-top: 4px;
+  text-align: right;
+}
+
+.bh-quest.is-done .bh-quest-progress {
+  color: #15803d;
+}
+
+@keyframes bh-quests-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bh-quests-fade {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes bh-quests-bar {
+  from {
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+  to {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+}
+
+@keyframes bh-quests-shine {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes bh-quests-check {
+  0% {
+    transform: scale(0.3) rotate(-25deg);
+  }
+  65% {
+    transform: scale(1.25) rotate(8deg);
+  }
+  100% {
+    transform: scale(1) rotate(0);
+  }
+}
+
+@keyframes bh-quests-chip {
+  0% {
+    transform: scale(0.8);
+  }
+  60% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bh-quests-card,
+  .bh-quest,
+  .bh-quest-icon,
+  .bh-quests-chip.is-done,
+  .bh-quests-overall-track > span,
+  .bh-quest-track > span {
+    animation: none;
+  }
+}

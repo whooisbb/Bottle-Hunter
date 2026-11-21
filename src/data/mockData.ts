@@ -409,3 +409,13 @@ export const MONTHLY_FINANCE_HISTORY: MonthlyFinanceEntry[] = [
     catatan: 'Catatan bulan ini bisa diperbarui kapan saja.',
   },
 ];
+
+// Papan peringkat warga RW 05. Poin warga berjalan disisipkan dari state aplikasi.
+export const RW_LEADERBOARD: { id: string; name: string; rt: string; points: number; avatar: string }[] = [
+  { id: 'lb-1', name: 'Pak Bambang (Ketua RW)', rt: '01', points: 3500, avatar: '👨‍💼' },
+  { id: 'lb-2', name: 'Bu Rina Wijaya', rt: '04', points: 3100, avatar: '👩‍🌾' },
+  { id: 'lb-3', name: 'Mas Hendro', rt: '02', points: 2680, avatar: '🧑‍🔧' },
+  { id: 'lb-4', name: 'Bu Sari Puspita', rt: '05', points: 2120, avatar: '👩‍🍳' },
+  { id: 'lb-5', name: 'Budi Santoso', rt: '02', points: 1200, avatar: '🛵' },
+  { id: 'lb-6', name: 'Dek Ayu Lestari', rt: '03', points: 860, avatar: '👧' },
+];
