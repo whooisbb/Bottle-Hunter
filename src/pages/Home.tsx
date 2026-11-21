@@ -27,7 +27,7 @@ import {
   walletOutline,
 } from 'ionicons/icons';
 import { QRCodeSVG } from 'qrcode.react';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import BadgeShelf from '../components/BadgeShelf';
@@ -36,6 +36,7 @@ import FlyingPoints from '../components/FlyingPoints';
 import Leaderboard from '../components/Leaderboard';
 import LevelUpOverlay from '../components/LevelUpOverlay';
 import MonthlyFinance from '../components/MonthlyFinance';
+import NotificationCenter from '../components/NotificationCenter';
 import QrScanFrame from '../components/QrScanFrame';
 import RewardProgress from '../components/RewardProgress';
 import StreakCard from '../components/StreakCard';
@@ -49,8 +50,18 @@ import './Home.css';
 const BURST_PARTICLES = ['♻️', '🍃', '💧', '✨', '🍃', '💧', '♻️', '✨'];
 
 const Home: React.FC = () => {
-  const { currentUser, currentRole, activities, sembakoItems, logout } = useApp();
+  const { currentUser, currentRole, activities: allActivities, sembakoItems, logout } = useApp();
   const navigate = useNavigate();
+
+  // Riwayat kini per-user; data lama tanpa userId tetap tampil sebagai fallback.
+  const activities = useMemo(
+    () =>
+      allActivities.filter(
+        (activity) => !activity.userId || activity.userId === currentUser.id
+      ),
+    [allActivities, currentUser.id]
+  );
+
   const animatedPoints = useAnimatedNumber(currentUser.points);
   const levelInfo = getLevelInfo(currentUser.points);
   const currentLevel = levelInfo.current.level;
@@ -150,6 +161,7 @@ const Home: React.FC = () => {
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <NotificationCenter />
               <IonBadge color={getRoleBadgeColor()} style={{ padding: '6px 10px', fontSize: '12px', borderRadius: '8px' }}>
                 {getRoleLabel()}
               </IonBadge>
@@ -565,9 +577,13 @@ const Home: React.FC = () => {
               <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#1E293B', margin: 0 }}>
                 Riwayat Aktivitas Terakhir
               </h3>
-              <span style={{ fontSize: '13px', color: '#16A34A', fontWeight: '700' }}>
-                {activities.length} Transaksi
-              </span>
+              <button
+                type="button"
+                className="bh-activity-link"
+                onClick={() => navigate('/riwayat')}
+              >
+                {activities.length} Transaksi · Buka riwayat ›
+              </button>
             </div>
 
             <IonCard

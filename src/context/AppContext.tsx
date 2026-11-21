@@ -1,17 +1,21 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
+
 import {
   BOTTLE_CATEGORIES,
   INITIAL_ACTIVITIES,
   INITIAL_COMMUNITY_POOL,
   INITIAL_LEDGER,
+  INITIAL_NOTIFICATIONS,
   INITIAL_PICKUP_REQUESTS,
   INITIAL_SEMBAKO_ITEMS,
   INITIAL_USERS,
   INITIAL_WARUNG_VOUCHERS,
 } from '../data/mockData';
-import {
+import type {
   ActivityItem,
+  AppNotification,
   CommunityPool,
+  NotificationKind,
   PickupRequest,
   RWLedger,
   SembakoItem,
@@ -35,8 +39,13 @@ interface AppContextType {
   warungVouchers: SembakoItem[];
   communityPool: CommunityPool;
   ledger: RWLedger;
+  notifications: AppNotification[];
+  unreadCount: number;
   activeVoucher: ActiveVoucherModal | null;
   setActiveVoucher: (voucher: ActiveVoucherModal | null) => void;
+  markNotificationRead: (id: string) => void;
+  markAllNotificationsRead: () => void;
+  clearReadNotifications: () => void;
   loginAsRole: (role: UserRole) => void;
   loginWithPhonePin: (phone: string, pin: string) => boolean;
   logout: () => void;
@@ -98,6 +107,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return saved ? JSON.parse(saved) : INITIAL_LEDGER;
   });
 
+  const [notifications, setNotifications] = useState<AppNotification[]>(() => {
+    const saved = localStorage.getItem('bh_notifications');
+    return saved ? JSON.parse(saved) : INITIAL_NOTIFICATIONS;
+  });
+
   const [activeVoucher, setActiveVoucher] = useState<ActiveVoucherModal | null>(null);
 
   useEffect(() => {
@@ -132,7 +146,59 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     localStorage.setItem('bh_ledger', JSON.stringify(ledger));
   }, [ledger]);
 
+  useEffect(() => {
+    localStorage.setItem('bh_notifications', JSON.stringify(notifications));
+  }, [notifications]);
+
   const currentUser = users[currentRole] || users.warga;
+
+  const unreadCount = notifications.filter(
+    (notification) => notification.userId === currentUser.id && !notification.read
+  ).length;
+
+  const pushNotification = (
+    userId: string,
+    kind: NotificationKind,
+    title: string,
+    body: string,
+    href?: string,
+    reference?: string
+  ) => {
+    setNotifications((prev) => [
+      {
+        id: `notif-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        userId,
+        kind,
+        title,
+        body,
+        date: 'Baru saja',
+        timestamp: Date.now(),
+        read: false,
+        href,
+        reference,
+      },
+      ...prev,
+    ].slice(0, 60));
+  };
+
+  const markNotificationRead = (id: string) =>
+    setNotifications((prev) =>
+      prev.map((notification) =>
+        notification.id === id ? { ...notification, read: true } : notification
+      )
+    );
+
+  const markAllNotificationsRead = () =>
+    setNotifications((prev) =>
+      prev.map((notification) =>
+        notification.userId === currentUser.id ? { ...notification, read: true } : notification
+      )
+    );
+
+  const clearReadNotifications = () =>
+    setNotifications((prev) =>
+      prev.filter((notification) => !(notification.userId === currentUser.id && notification.read))
+    );
 
   const loginAsRole = (role: UserRole) => {
     setCurrentRole(role);
@@ -172,12 +238,41 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       createdAt: 'Baru saja',
     };
     setPickupRequests((prev) => [newReq, ...prev]);
+
+    pushNotification(
+      currentUser.id,
+      'pickup',
+      'Permintaan jemputan diterima',
+      `${sackSize} di ${currentUser.address}. Petugas Karang Taruna akan segera menghubungi Anda.`,
+      '/setor',
+      newReq.id
+    );
+    pushNotification(
+      'user-petugas-01',
+      'pickup',
+      'Ada jemputan baru dari warga',
+      `${currentUser.name} meminta penjemputan ${sackSize} di RT ${currentUser.rt}.`,
+      '/setor',
+      newReq.id
+    );
   };
 
   const completePickupRequest = (id: string) => {
+    const request = pickupRequests.find((req) => req.id === id);
     setPickupRequests((prev) =>
       prev.map((req) => (req.id === id ? { ...req, status: 'Selesai' } : req))
     );
+
+    if (request) {
+      pushNotification(
+        request.residentId,
+        'pickup',
+        'Jemputan selesai',
+        `Karung ${request.sackSize} sudah dijemput petugas. Terima kasih sudah menjaga botol tetap bersih!`,
+        '/riwayat',
+        request.id
+      );
+    }
   };
 
   const recordDeposit = (
@@ -217,8 +312,26 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       date: 'Baru saja',
       bonusApplied: isCleanAndFlattened,
       status: 'Berhasil',
+      userId: targetUserId,
+      reference: `SET-${Date.now().toString().slice(-6)}`,
+      metadata: {
+        weightKg,
+        category: category.name,
+        bonusPoints: bonusPoints,
+      },
     };
     setActivities((prev) => [newActivity, ...prev]);
+
+    pushNotification(
+      targetUserId,
+      'activity',
+      'Setoran berhasil dikreditkan',
+      `${weightKg} Kg ${category.name} masuk ke akun Anda. Total +${totalPointsEarned.toLocaleString(
+        'id-ID'
+      )} poin${bonusPoints > 0 ? ` (termasuk bonus ${bonusPoints.toLocaleString('id-ID')} poin)` : ''}.`,
+      '/riwayat',
+      newActivity.reference
+    );
 
     // Update ledger total kg
     setLedger((prev) => ({
@@ -282,8 +395,33 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       points: -item.pointsCost,
       date: 'Baru saja',
       status: 'Berhasil',
+      userId: currentUser.id,
+      reference: voucherCode,
+      metadata: {
+        vendor: item.category === 'sembako' ? 'Balai Warga RW 05' : item.vendorName,
+      },
     };
     setActivities((prev) => [newActivity, ...prev]);
+
+    pushNotification(
+      currentUser.id,
+      'voucher',
+      item.category === 'sembako' ? 'Voucher penukaran siap dipakai' : 'Voucher warung siap dipakai',
+      `Kode ${voucherCode} untuk ${item.name}. Simpan kode ini sampai barang diterima.`,
+      '/riwayat',
+      voucherCode
+    );
+
+    if (item.stock - 1 <= 5) {
+      pushNotification(
+        'user-admin-01',
+        'system',
+        `Stok ${item.name} menipis`,
+        `Sisa ${item.stock - 1} unit. Segera tambahkan stok agar warga tetap bisa menukar poin.`,
+        '/redeem',
+        item.id
+      );
+    }
 
     const voucherData: ActiveVoucherModal = {
       code: voucherCode,
@@ -333,8 +471,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       points: -amount,
       date: 'Baru saja',
       status: 'Berhasil',
+      userId: currentUser.id,
+      reference: `SED-${Date.now().toString().slice(-6)}`,
     };
     setActivities((prev) => [newActivity, ...prev]);
+
+    pushNotification(
+      currentUser.id,
+      'activity',
+      'Sedekah poin tersalurkan',
+      `${amount.toLocaleString('id-ID')} poin masuk ke kas solidaritas warga RW 05. Terima kasih!`,
+      '/riwayat',
+      newActivity.reference
+    );
 
     return {
       success: true,
@@ -356,8 +505,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         warungVouchers,
         communityPool,
         ledger,
+        notifications,
+        unreadCount,
         activeVoucher,
         setActiveVoucher,
+        markNotificationRead,
+        markAllNotificationsRead,
+        clearReadNotifications,
         loginAsRole,
         loginWithPhonePin,
         logout,
@@ -373,7 +527,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
 };
 
-export const useApp = () => {
+// eslint-disable-next-line react-refresh/only-export-components
+export const useApp = (): AppContextType => {
   const context = useContext(AppContext);
   if (!context) {
     throw new Error('useApp must be used within an AppProvider');

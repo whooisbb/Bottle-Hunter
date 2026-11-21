@@ -13,17 +13,19 @@ import {
   giftOutline,
   homeOutline,
   pieChartOutline,
+  receiptOutline,
   scaleOutline,
 } from 'ionicons/icons';
 import React from 'react';
 import { Navigate, Route, useLocation } from 'react-router-dom';
-import { AppProvider } from './context/AppContext';
 
+import { AppProvider } from './context/AppContext';
 /* Pages */
 import Home from './pages/Home';
 import Ledger from './pages/Ledger';
 import Login from './pages/Login';
 import Redeem from './pages/Redeem';
+import Riwayat from './pages/Riwayat';
 import Setor from './pages/Setor';
 
 /* Core CSS required for Ionic components to work properly */
@@ -61,6 +63,7 @@ const AppRoutes: React.FC = () => {
         <Route path="/setor" element={<Setor />} />
         <Route path="/redeem" element={<Redeem />} />
         <Route path="/ledger" element={<Ledger />} />
+        <Route path="/riwayat" element={<Riwayat />} />
         <Route path="/" element={<Navigate to="/home" replace />} />
       </IonRouterOutlet>
 
@@ -75,29 +78,36 @@ const AppRoutes: React.FC = () => {
       >
         <IonTabButton tab="home" href="/home">
           <IonIcon aria-hidden="true" icon={homeOutline} />
-          <IonLabel style={{ fontWeight: '700', fontSize: '11px', marginTop: '2px' }}>
+          <IonLabel style={{ fontWeight: '700', fontSize: '10px', marginTop: '2px' }}>
             Beranda
           </IonLabel>
         </IonTabButton>
 
         <IonTabButton tab="setor" href="/setor">
           <IonIcon aria-hidden="true" icon={scaleOutline} />
-          <IonLabel style={{ fontWeight: '700', fontSize: '11px', marginTop: '2px' }}>
+          <IonLabel style={{ fontWeight: '700', fontSize: '10px', marginTop: '2px' }}>
             Setor
           </IonLabel>
         </IonTabButton>
 
         <IonTabButton tab="redeem" href="/redeem">
           <IonIcon aria-hidden="true" icon={giftOutline} />
-          <IonLabel style={{ fontWeight: '700', fontSize: '11px', marginTop: '2px' }}>
+          <IonLabel style={{ fontWeight: '700', fontSize: '10px', marginTop: '2px' }}>
             Tukar Sembako
           </IonLabel>
         </IonTabButton>
 
         <IonTabButton tab="ledger" href="/ledger">
           <IonIcon aria-hidden="true" icon={pieChartOutline} />
-          <IonLabel style={{ fontWeight: '700', fontSize: '11px', marginTop: '2px' }}>
+          <IonLabel style={{ fontWeight: '700', fontSize: '10px', marginTop: '2px' }}>
             Transparansi
+          </IonLabel>
+        </IonTabButton>
+
+        <IonTabButton tab="riwayat" href="/riwayat">
+          <IonIcon aria-hidden="true" icon={receiptOutline} />
+          <IonLabel style={{ fontWeight: '700', fontSize: '10px', marginTop: '2px' }}>
+            Riwayat
           </IonLabel>
         </IonTabButton>
       </IonTabBar>

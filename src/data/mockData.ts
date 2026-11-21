@@ -1,5 +1,6 @@
 import type {
   ActivityItem,
+  AppNotification,
   BottleCategory,
   CommunityPool,
   HuntingSpot,
@@ -80,6 +81,9 @@ export const INITIAL_ACTIVITIES: ActivityItem[] = [
     date: 'Hari ini, 10:15 WIB',
     bonusApplied: true,
     status: 'Berhasil',
+    userId: 'user-warga-01',
+    reference: 'SET-1101',
+    metadata: { weightKg: 3.5, category: 'Botol PET Bersih & Pipih', bonusPoints: 245 },
   },
   {
     id: 'act-2',
@@ -89,6 +93,9 @@ export const INITIAL_ACTIVITIES: ActivityItem[] = [
     points: -1500,
     date: 'Kemarin, 16:30 WIB',
     status: 'Berhasil',
+    userId: 'user-warga-01',
+    reference: 'VN-8841',
+    metadata: { vendor: 'Balai Warga RW 05' },
   },
   {
     id: 'act-3',
@@ -99,6 +106,9 @@ export const INITIAL_ACTIVITIES: ActivityItem[] = [
     date: '14 Nov 2026, 09:00 WIB',
     bonusApplied: true,
     status: 'Berhasil',
+    userId: 'user-warga-01',
+    reference: 'SET-1014',
+    metadata: { weightKg: 2, category: 'Kaleng Minuman Alumunium', bonusPoints: 0 },
   },
   {
     id: 'act-4',
@@ -108,6 +118,38 @@ export const INITIAL_ACTIVITIES: ActivityItem[] = [
     points: -500,
     date: '10 Nov 2026, 19:20 WIB',
     status: 'Berhasil',
+    userId: 'user-warga-01',
+    reference: 'SED-2026-11',
+  },
+];
+
+const hourAgo = (hours: number): number => Date.now() - hours * 60 * 60 * 1000;
+
+// Notifikasi awal agar pusat notifikasi langsung terasa saat aplikasi dibuka.
+export const INITIAL_NOTIFICATIONS: AppNotification[] = [
+  {
+    id: 'notif-seed-pickup',
+    userId: 'user-warga-01',
+    kind: 'pickup',
+    title: 'Petugas sedang menuju lokasi Anda',
+    body: 'Permintaan jemputan karung besar diproses. Silakan siapkan botol di depan teras.',
+    date: '1 jam lalu',
+    timestamp: hourAgo(1),
+    read: false,
+    href: '/setor',
+    reference: 'req-01',
+  },
+  {
+    id: 'notif-seed-voucher',
+    userId: 'user-warga-01',
+    kind: 'voucher',
+    title: 'Voucher #VN-8841 siap dipakai',
+    body: 'Tunjukkan kode ini di Balai Warga RW 05 untuk mengambil Minyak Goreng 1 Liter.',
+    date: 'Kemarin, 16:30 WIB',
+    timestamp: hourAgo(20),
+    read: false,
+    href: '/riwayat',
+    reference: 'VN-8841',
   },
 ];
 

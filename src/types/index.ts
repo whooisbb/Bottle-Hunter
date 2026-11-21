@@ -29,6 +29,31 @@ export interface ActivityItem {
   date: string;
   bonusApplied?: boolean;
   status: 'Berhasil' | 'Diproses';
+  /** Pemilik transaksi. Kosong pada data lama yang belum memiliki field ini. */
+  userId?: string;
+  /** Nomor voucher/batch untuk keperluan struk. */
+  reference?: string;
+  metadata?: {
+    weightKg?: number;
+    category?: string;
+    bonusPoints?: number;
+    vendor?: string;
+  };
+}
+
+export type NotificationKind = 'pickup' | 'voucher' | 'activity' | 'system';
+
+export interface AppNotification {
+  id: string;
+  userId: string;
+  kind: NotificationKind;
+  title: string;
+  body: string;
+  date: string;
+  timestamp: number;
+  read: boolean;
+  href?: string;
+  reference?: string;
 }
 
 export interface PickupRequest {
