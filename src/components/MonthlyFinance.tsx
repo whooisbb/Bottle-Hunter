@@ -10,6 +10,7 @@ interface MonthlyFinanceProps {
 }
 
 type FinanceUnit = 'poin' | 'rupiah';
+type ChartMode = 'bar' | 'line';
 
 const MONTH_LOOKUP: Record<string, number> = {
   jan: 0,
@@ -57,6 +58,7 @@ const formatValue = (value: number, unit: FinanceUnit): string =>
 const MonthlyFinance: React.FC<MonthlyFinanceProps> = ({ activities, history }) => {
   const todayKey = useMemo(() => currentKey(), []);
   const [unit, setUnit] = useState<FinanceUnit>('poin');
+  const [mode, setMode] = useState<ChartMode>('bar');
   const [selectedKey, setSelectedKey] = useState(todayKey);
   const [notes, setNotes] = useState<Record<string, string>>(() => {
     try {
@@ -107,6 +109,24 @@ const MonthlyFinance: React.FC<MonthlyFinanceProps> = ({ activities, history }) 
   const totalMasuk = months.reduce((sum, month) => sum + month.poinMasuk, 0);
   const totalKeluar = months.reduce((sum, month) => sum + month.poinKeluar, 0);
   const animatedNet = useAnimatedNumber(totalMasuk - totalKeluar, 900);
+  const selectedIndex = months.findIndex((month) => month.key === selected.key);
+  const previous = months[selectedIndex - 1];
+  const delta = previous
+    ? selected.poinMasuk - selected.poinKeluar - (previous.poinMasuk - previous.poinKeluar)
+    : 0;
+
+  const linePoints = (field: 'poinMasuk' | 'poinKeluar'): string =>
+    months
+      .map((month, index) => {
+        const x = (index / Math.max(1, months.length - 1)) * 100;
+        const y = 100 - (month[field] / maxValue) * 100;
+        return `${x.toFixed(2)},${y.toFixed(2)}`;
+      })
+      .join(' ');
+  const selectedDot = (field: 'poinMasuk' | 'poinKeluar') => ({
+    cx: (selectedIndex / Math.max(1, months.length - 1)) * 100,
+    cy: 100 - (selected[field] / maxValue) * 100,
+  });
 
   const savedText = notes[selected.key] ?? selected.catatan ?? '';
   const draft = drafts[selected.key] ?? savedText;
@@ -129,7 +149,7 @@ const MonthlyFinance: React.FC<MonthlyFinanceProps> = ({ activities, history }) 
         <div className="bh-finance-head">
           <div>
             <strong>Grafik Arus Poin Bulanan</strong>
-            <span>6 bulan terakhir • ketuk batang untuk detail</span>
+            <span>6 bulan terakhir • data langsung dari aktivitas</span>
           </div>
           <div className="bh-finance-unit">
             <button
@@ -149,7 +169,27 @@ const MonthlyFinance: React.FC<MonthlyFinanceProps> = ({ activities, history }) 
           </div>
         </div>
 
-        <div className="bh-finance-chart">
+        <div className="bh-finance-toolbar">
+          <div className="bh-finance-mode">
+            <button
+              type="button"
+              className={mode === 'bar' ? 'is-active' : ''}
+              onClick={() => setMode('bar')}
+            >
+              ▮ Batang
+            </button>
+            <button
+              type="button"
+              className={mode === 'line' ? 'is-active' : ''}
+              onClick={() => setMode('line')}
+            >
+              〰 Garis
+            </button>
+          </div>
+          <span className="bh-finance-hint">Ketuk {mode === 'bar' ? 'batang' : 'titik'} untuk detail</span>
+        </div>
+
+        <div className={`bh-finance-chart is-${mode}`}>
           <div className="bh-finance-axis">
             <span>{formatValue(maxValue, unit)}</span>
             <span>{formatValue(Math.round(maxValue / 2), unit)}</span>
@@ -159,36 +199,70 @@ const MonthlyFinance: React.FC<MonthlyFinanceProps> = ({ activities, history }) 
             <span className="bh-finance-grid is-top" />
             <span className="bh-finance-grid is-mid" />
             <span className="bh-finance-grid is-base" />
-            <div className="bh-finance-bars">
-              {months.map((month, index) => (
-                <button
-                  type="button"
-                  key={month.key}
-                  className={`bh-finance-group ${month.key === selected.key ? 'is-selected' : ''}`}
-                  onClick={() => setSelectedKey(month.key)}
-                  aria-label={`${month.label} ${month.year}`}
-                  style={{ animationDelay: `${index * 0.07}s` }}
-                >
-                  <span className="bh-finance-bar-pair">
-                    <span
-                      className="bh-finance-bar is-in"
-                      style={{
-                        height: `${Math.max(3, (month.poinMasuk / maxValue) * 100)}%`,
-                        animationDelay: `${index * 0.07}s`,
-                      }}
-                    />
-                    <span
-                      className="bh-finance-bar is-out"
-                      style={{
-                        height: `${Math.max(3, (month.poinKeluar / maxValue) * 100)}%`,
-                        animationDelay: `${index * 0.07 + 0.08}s`,
-                      }}
-                    />
-                  </span>
-                  <span className="bh-finance-month">{month.label}</span>
-                </button>
-              ))}
-            </div>
+
+            {mode === 'bar' ? (
+              <div className="bh-finance-bars">
+                {months.map((month, index) => (
+                  <button
+                    type="button"
+                    key={month.key}
+                    className={`bh-finance-group ${month.key === selected.key ? 'is-selected' : ''}`}
+                    onClick={() => setSelectedKey(month.key)}
+                    aria-label={`${month.label} ${month.year}`}
+                    style={{ animationDelay: `${index * 0.07}s` }}
+                  >
+                    <span className="bh-finance-tip">
+                      +{month.poinMasuk.toLocaleString('id-ID')} / -{month.poinKeluar.toLocaleString('id-ID')}
+                    </span>
+                    <span className="bh-finance-bar-pair">
+                      <span
+                        className="bh-finance-bar is-in"
+                        style={{
+                          height: `${Math.max(3, (month.poinMasuk / maxValue) * 100)}%`,
+                          animationDelay: `${index * 0.07}s`,
+                        }}
+                      />
+                      <span
+                        className="bh-finance-bar is-out"
+                        style={{
+                          height: `${Math.max(3, (month.poinKeluar / maxValue) * 100)}%`,
+                          animationDelay: `${index * 0.07 + 0.08}s`,
+                        }}
+                      />
+                    </span>
+                    <span className="bh-finance-month">{month.label}</span>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className="bh-finance-line-wrap">
+                <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="bh-finance-line" role="img" aria-label="Grafik garis arus poin bulanan">
+                  <polyline className="bh-finance-path is-in" points={linePoints('poinMasuk')} />
+                  <polyline className="bh-finance-path is-out" points={linePoints('poinKeluar')} />
+                  <line
+                    className="bh-finance-cursor"
+                    x1={(selectedIndex / Math.max(1, months.length - 1)) * 100}
+                    x2={(selectedIndex / Math.max(1, months.length - 1)) * 100}
+                    y1="0"
+                    y2="100"
+                  />
+                  <circle className="bh-finance-dot is-in" {...selectedDot('poinMasuk')} r="1.8" />
+                  <circle className="bh-finance-dot is-out" {...selectedDot('poinKeluar')} r="1.8" />
+                </svg>
+                <div className="bh-finance-line-labels">
+                  {months.map((month) => (
+                    <button
+                      type="button"
+                      key={month.key}
+                      className={month.key === selected.key ? 'is-active' : ''}
+                      onClick={() => setSelectedKey(month.key)}
+                    >
+                      {month.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
@@ -244,6 +318,18 @@ const MonthlyFinance: React.FC<MonthlyFinanceProps> = ({ activities, history }) 
             </button>
           ))}
         </div>
+
+        {previous && (
+          <div className={`bh-finance-delta ${delta >= 0 ? 'is-up' : 'is-down'}`}>
+            <span>
+              Dibanding {previous.label}: saldo {delta >= 0 ? 'naik' : 'turun'}
+            </span>
+            <strong>
+              {delta >= 0 ? '▲ +' : '▼ '}
+              {formatValue(Math.abs(delta), unit)}
+            </strong>
+          </div>
+        )}
 
         <div className="bh-finance-month-stats">
           <div>

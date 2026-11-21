@@ -1,8 +1,22 @@
-.bh-redeem-celebration {
+.bh-redeem-layer {
   position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+}
+
+.bh-redeem-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.16);
+  backdrop-filter: blur(1px);
+  animation: bh-redeem-scrim 2.4s ease-in-out both;
+}
+
+.bh-redeem-celebration {
+  position: absolute;
   top: 78px;
   left: 50%;
-  z-index: 9999;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -11,16 +25,56 @@
   background: linear-gradient(135deg, #047857, #10b981 60%, #6ee7b7);
   color: #ffffff;
   box-shadow: 0 14px 32px rgba(4, 120, 87, 0.42);
-  pointer-events: none;
   transform: translateX(-50%);
   animation: bh-redeem-in 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) both,
     bh-redeem-out 0.4s ease-in 2s both;
 }
 
+.bh-redeem-rays {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.bh-redeem-rays span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 3px;
+  height: 28px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), transparent);
+  transform-origin: 50% 100%;
+  transform: rotate(calc(var(--i) * 36deg)) translateY(-42px);
+  animation: bh-redeem-ray 0.9s ease-out both;
+  animation-delay: calc(var(--i) * 35ms);
+}
+
 .bh-redeem-gift {
+  position: relative;
   font-size: 34px;
   line-height: 1;
   animation: bh-redeem-gift 0.9s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+
+.bh-redeem-spark {
+  position: absolute;
+  font-size: 13px;
+  line-height: 1;
+  color: #fef08a;
+  animation: bh-redeem-spark 1.1s ease-out both;
+}
+
+.bh-redeem-spark.is-a {
+  top: -8px;
+  right: -10px;
+}
+
+.bh-redeem-spark.is-b {
+  bottom: -6px;
+  left: -10px;
+  animation-delay: 0.25s;
 }
 
 .bh-redeem-copy {
@@ -45,14 +99,34 @@
   text-overflow: ellipsis;
 }
 
+.bh-redeem-copy small {
+  font-size: 9px;
+  font-weight: 700;
+  opacity: 0.72;
+  margin-top: 2px;
+}
+
 .bh-redeem-celebration > span {
   position: absolute;
   top: 4px;
-  left: calc(10% + var(--i) * 10%);
-  font-size: 18px;
+  left: calc(2% + var(--i) * 8%);
+  font-size: 17px;
   opacity: 0;
-  animation: bh-redeem-confetti 1.5s ease-out forwards;
-  animation-delay: calc(var(--i) * 55ms);
+  animation: bh-redeem-confetti 1.6s ease-out forwards;
+  animation-delay: var(--delay);
+}
+
+@keyframes bh-redeem-scrim {
+  0% {
+    opacity: 0;
+  }
+  20%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
 }
 
 @keyframes bh-redeem-in {
@@ -85,6 +159,33 @@
   }
 }
 
+@keyframes bh-redeem-ray {
+  0% {
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes bh-redeem-spark {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.3);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.8) translateY(-8px);
+  }
+}
+
 @keyframes bh-redeem-confetti {
   0% {
     opacity: 0;
@@ -95,13 +196,16 @@
   }
   100% {
     opacity: 0;
-    transform: translate(var(--x), -72px) scale(1.15) rotate(var(--r));
+    transform: translate(var(--x), -78px) scale(1.15) rotate(var(--r));
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .bh-redeem-scrim,
   .bh-redeem-celebration,
   .bh-redeem-gift,
+  .bh-redeem-rays span,
+  .bh-redeem-spark,
   .bh-redeem-celebration > span {
     animation: none;
   }

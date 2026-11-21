@@ -58,6 +58,7 @@ const Home: React.FC = () => {
   const [gainedPoints, setGainedPoints] = useState(0);
   const [levelUp, setLevelUp] = useState(false);
   const [qrFlipped, setQrFlipped] = useState(false);
+  const [showAllActivities, setShowAllActivities] = useState(false);
   const previousSnapshot = useRef({ points: currentUser.points, role: currentRole });
   const previousLevelSnapshot = useRef({ role: currentRole, level: currentLevel });
 
@@ -216,6 +217,7 @@ const Home: React.FC = () => {
               margin: '0 4px 16px',
             }}
           >
+            <span className="bh-hero-glow" aria-hidden="true" />
             <span className="bh-hero-shine" aria-hidden="true" />
             <IonCardContent style={{ padding: '18px 16px' }}>
               {celebrating && (
@@ -240,7 +242,12 @@ const Home: React.FC = () => {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px', opacity: 0.9 }}>
-                    <IonIcon className="bh-hero-wallet" icon={walletOutline} style={{ fontSize: '18px' }} />
+                    <span className="bh-hero-wallet-wrap" aria-hidden="true">
+                      <IonIcon className="bh-hero-wallet" icon={walletOutline} style={{ fontSize: '18px' }} />
+                      <span className="bh-hero-coin is-one">✨</span>
+                      <span className="bh-hero-coin is-two">💫</span>
+                      <span className="bh-hero-coin is-three">✨</span>
+                    </span>
                     <span style={{ fontSize: '14px', fontWeight: '600' }}>Tabungan Poin Daur Ulang</span>
                   </div>
                   <div
@@ -573,7 +580,7 @@ const Home: React.FC = () => {
               }}
             >
               <IonList lines="full" style={{ padding: 0 }}>
-                {activities.slice(0, 5).map((act, index) => {
+                {(showAllActivities ? activities : activities.slice(0, 5)).map((act, index) => {
                   const isPositive = act.points > 0;
                   return (
                     <IonItem
@@ -627,6 +634,7 @@ const Home: React.FC = () => {
                           <span style={{ fontSize: '15px', fontWeight: '700', color: '#1E293B' }}>
                             {act.title}
                           </span>
+                          {celebrating && index === 0 && <span className="bh-activity-new">BARU</span>}
                         </div>
                         <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>
                           {act.description}
@@ -670,6 +678,17 @@ const Home: React.FC = () => {
                   );
                 })}
               </IonList>
+              {activities.length > 5 && (
+                <button
+                  type="button"
+                  className="bh-activity-more"
+                  onClick={() => setShowAllActivities((visible) => !visible)}
+                >
+                  {showAllActivities
+                    ? 'Tampilkan lebih sedikit'
+                    : `Lihat semua ${activities.length} aktivitas`}
+                </button>
+              )}
             </IonCard>
           </div>
 

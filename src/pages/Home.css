@@ -279,13 +279,141 @@
   margin-top: 10px;
 }
 
+.bh-hero-glow {
+  position: absolute;
+  top: -70px;
+  right: -60px;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.42), transparent 70%);
+  pointer-events: none;
+  animation: bh-hero-glow 4.2s ease-in-out infinite;
+}
+
+.bh-hero-wallet-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+}
+
+.bh-hero-wallet-wrap .bh-hero-wallet {
+  animation: bh-hero-wallet 2.6s ease-in-out infinite;
+}
+
+.bh-hero-coin {
+  position: absolute;
+  font-size: 10px;
+  line-height: 1;
+  opacity: 0;
+  animation: bh-hero-coin 2.4s ease-out infinite;
+}
+
+.bh-hero-coin.is-one {
+  top: -6px;
+  right: -8px;
+  animation-delay: 0.2s;
+}
+
+.bh-hero-coin.is-two {
+  top: 6px;
+  left: -10px;
+  animation-delay: 0.9s;
+}
+
+.bh-hero-coin.is-three {
+  bottom: -8px;
+  right: -4px;
+  animation-delay: 1.5s;
+}
+
+.bh-activity-new {
+  flex-shrink: 0;
+  border-radius: 5px;
+  background: #16a34a;
+  color: #ffffff;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  padding: 3px 6px;
+  animation: bh-activity-new 0.6s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+
+.bh-activity-more {
+  width: 100%;
+  border: none;
+  border-top: 1px solid #f1f5f9;
+  background: #f8fafc;
+  color: #15803d;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 12px;
+  cursor: pointer;
+  border-radius: 0 0 16px 16px;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.bh-activity-more:active {
+  transform: scale(0.99);
+  background: #f0fdf4;
+}
+
+@keyframes bh-hero-glow {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.18);
+  }
+}
+
+@keyframes bh-hero-coin {
+  0% {
+    opacity: 0;
+    transform: translateY(4px) scale(0.4);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-16px) scale(1.1) rotate(25deg);
+  }
+}
+
+@keyframes bh-activity-new {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) rotate(-12deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.18) rotate(4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bh-points-value.is-celebrating,
   .bh-points-burst span,
   .bh-hero-shine,
+  .bh-hero-glow,
   .bh-hero-wallet,
+  .bh-hero-wallet-wrap .bh-hero-wallet,
+  .bh-hero-coin,
   .bh-activity-row,
-  .bh-activity-row.is-fresh {
+  .bh-activity-row.is-fresh,
+  .bh-activity-new {
     animation: none;
   }
 
