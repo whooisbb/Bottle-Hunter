@@ -33,6 +33,10 @@ export interface ActivityItem {
   userId?: string;
   /** Nomor voucher/batch untuk keperluan struk. */
   reference?: string;
+  /** Waktu transaksi sebenarnya (ms). Menjadi sumber kebenaran untuk filter/streak. */
+  timestamp?: number;
+  /** Saldo pemilik setelah transaksi ini dicatat. */
+  balanceAfter?: number;
   metadata?: {
     weightKg?: number;
     category?: string;

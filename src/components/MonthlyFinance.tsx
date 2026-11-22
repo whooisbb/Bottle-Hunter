@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 
 import { useAnimatedNumber } from '../hooks/useAnimatedNumber';
 import type { ActivityItem, MonthlyFinanceEntry } from '../types';
+import { getActivityTimestamp } from '../utils/activityDate';
 import './MonthlyFinance.css';
 
 interface MonthlyFinanceProps {
@@ -12,21 +13,6 @@ interface MonthlyFinanceProps {
 type FinanceUnit = 'poin' | 'rupiah';
 type ChartMode = 'bar' | 'line';
 
-const MONTH_LOOKUP: Record<string, number> = {
-  jan: 0,
-  feb: 1,
-  mar: 2,
-  apr: 3,
-  mei: 4,
-  jun: 5,
-  jul: 6,
-  agu: 7,
-  aug: 7,
-  sep: 8,
-  okt: 9,
-  nov: 10,
-  des: 11,
-};
 const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 const NOTES_KEY = 'bh_finance_notes';
 
@@ -35,19 +21,9 @@ const currentKey = (): string => {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 };
 
-const getMonthKey = (dateText: string): string => {
-  const value = dateText.trim().toLowerCase();
-  if (value.startsWith('baru saja') || value.startsWith('hari ini') || value.startsWith('kemarin')) {
-    return currentKey();
-  }
-  const match = value.match(/(\d{1,2})\s+([a-z]{3})\s+(\d{4})/);
-  if (match) {
-    const month = MONTH_LOOKUP[match[2].slice(0, 3)];
-    if (month !== undefined) {
-      return `${match[3]}-${String(month + 1).padStart(2, '0')}`;
-    }
-  }
-  return currentKey();
+const getMonthKey = (activity: ActivityItem): string => {
+  const date = new Date(getActivityTimestamp(activity));
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
 };
 
 const formatValue = (value: number, unit: FinanceUnit): string =>
@@ -62,7 +38,11 @@ const MonthlyFinance: React.FC<MonthlyFinanceProps> = ({ activities, history }) 
   const [selectedKey, setSelectedKey] = useState(todayKey);
   const [notes, setNotes] = useState<Record<string, string>>(() => {
     try {
-      return JSON.parse(localStorage.getItem(NOTES_KEY) ?? '{}') as Record<string, string>;
+      const parsed: unknown = JSON.parse(localStorage.getItem(NOTES_KEY) ?? '{}');
+      if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return {};
+      return Object.fromEntries(
+        Object.entries(parsed).filter(([, value]) => typeof value === 'string')
+      );
     } catch {
       return {};
     }
@@ -77,7 +57,7 @@ const MonthlyFinance: React.FC<MonthlyFinanceProps> = ({ activities, history }) 
   const months = useMemo(() => {
     const real = new Map<string, { masuk: number; keluar: number }>();
     activities.forEach((activity) => {
-      const key = getMonthKey(activity.date);
+      const key = getMonthKey(activity);
       const entry = real.get(key) ?? { masuk: 0, keluar: 0 };
       if (activity.points >= 0) {
         entry.masuk += activity.points;
@@ -87,21 +67,28 @@ const MonthlyFinance: React.FC<MonthlyFinanceProps> = ({ activities, history }) 
       real.set(key, entry);
     });
 
-    const now = new Date();
-    const liveKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-    const live = real.get(liveKey) ?? { masuk: 0, keluar: 0 };
-    const liveTemplate = history.find((entry) => entry.key === liveKey) ?? {
-      key: liveKey,
-      label: SHORT_MONTHS[now.getMonth()],
-      year: now.getFullYear(),
-      poinMasuk: 0,
-      poinKeluar: 0,
-    };
-
-    return [
-      ...history.filter((entry) => entry.key !== liveKey),
-      { ...liveTemplate, poinMasuk: live.masuk, poinKeluar: live.keluar },
-    ];
+    const liveKey = currentKey();
+    // Aktivitas bulan lampau juga harus masuk grafik, bukan hanya bulan berjalan.
+    const keys = new Set([...history.map((entry) => entry.key), ...real.keys(), liveKey]);
+    return Array.from(keys)
+      .map((key) => {
+        const template = history.find((entry) => entry.key === key);
+        const fallback: MonthlyFinanceEntry = {
+          key,
+          label: SHORT_MONTHS[Number(key.slice(5)) - 1] ?? key,
+          year: Number(key.slice(0, 4)),
+          poinMasuk: 0,
+          poinKeluar: 0,
+        };
+        const base = template ?? fallback;
+        const live = real.get(key);
+        return {
+          ...base,
+          poinMasuk: base.poinMasuk + (live?.masuk ?? 0),
+          poinKeluar: base.poinKeluar + (live?.keluar ?? 0),
+        };
+      })
+      .sort((a, b) => a.key.localeCompare(b.key));
   }, [activities, history]);
 
   const selected = months.find((month) => month.key === selectedKey) ?? months[months.length - 1];
@@ -218,14 +205,14 @@ const MonthlyFinance: React.FC<MonthlyFinanceProps> = ({ activities, history }) 
                       <span
                         className="bh-finance-bar is-in"
                         style={{
-                          height: `${Math.max(3, (month.poinMasuk / maxValue) * 100)}%`,
+                          height: `${month.poinMasuk === 0 ? 0 : Math.max(3, (month.poinMasuk / maxValue) * 100)}%`,
                           animationDelay: `${index * 0.07}s`,
                         }}
                       />
                       <span
                         className="bh-finance-bar is-out"
                         style={{
-                          height: `${Math.max(3, (month.poinKeluar / maxValue) * 100)}%`,
+                          height: `${month.poinKeluar === 0 ? 0 : Math.max(3, (month.poinKeluar / maxValue) * 100)}%`,
                           animationDelay: `${index * 0.07 + 0.08}s`,
                         }}
                       />

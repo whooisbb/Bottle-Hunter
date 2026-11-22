@@ -28,8 +28,9 @@ import {
 } from 'ionicons/icons';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+
 import { useApp } from '../context/AppContext';
-import { UserRole } from '../types';
+import type { UserRole } from '../types';
 
 const Login: React.FC = () => {
   const { loginAsRole, loginWithPhonePin } = useApp();

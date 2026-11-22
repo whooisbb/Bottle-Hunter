@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 
 import { useAnimatedNumber } from '../hooks/useAnimatedNumber';
 import type { ActivityItem } from '../types';
+import { getActivityTimestamp } from '../utils/activityDate';
 import './DailyQuests.css';
 
 interface DailyQuestsProps {
@@ -18,44 +19,15 @@ interface Quest {
   reward: string;
 }
 
-const MONTHS: Record<string, number> = {
-  jan: 0,
-  feb: 1,
-  mar: 2,
-  apr: 3,
-  mei: 4,
-  jun: 5,
-  jul: 6,
-  agu: 7,
-  aug: 7,
-  sep: 8,
-  okt: 9,
-  nov: 10,
-  des: 11,
-};
-
-const isToday = (dateText: string): boolean => {
-  const value = dateText.trim().toLowerCase();
-  if (value.startsWith('baru saja') || value.startsWith('hari ini')) return true;
-  if (value.startsWith('kemarin')) return false;
-
-  const match = value.match(/(\d{1,2})\s+([a-z]{3})\s+(\d{4})/);
-  if (!match) return false;
-
-  const month = MONTHS[match[2].slice(0, 3)];
-  if (month === undefined) return false;
-
+const isToday = (activity: ActivityItem): boolean => {
+  const date = new Date(getActivityTimestamp(activity));
   const now = new Date();
-  return (
-    Number(match[3]) === now.getFullYear() &&
-    month === now.getMonth() &&
-    Number(match[1]) === now.getDate()
-  );
+  return date.toDateString() === now.toDateString();
 };
 
 const DailyQuests: React.FC<DailyQuestsProps> = ({ activities }) => {
   const quests = useMemo<Quest[]>(() => {
-    const today = activities.filter((activity) => isToday(activity.date));
+    const today = activities.filter(isToday);
     const deposits = today.filter((activity) => activity.type === 'deposit');
     const earned = deposits.reduce((sum, activity) => sum + Math.max(0, activity.points), 0);
 

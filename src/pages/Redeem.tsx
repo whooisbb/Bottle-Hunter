@@ -27,6 +27,7 @@ import {
 } from 'ionicons/icons';
 import { QRCodeSVG } from 'qrcode.react';
 import React, { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 
 import QrScanFrame from '../components/QrScanFrame';
 import RedeemCelebration from '../components/RedeemCelebration';
@@ -35,6 +36,9 @@ import { useApp } from '../context/AppContext';
 import { useAnimatedNumber } from '../hooks/useAnimatedNumber';
 import type { SembakoItem } from '../types';
 import './Redeem.css';
+
+type RedeemTab = 'sembako' | 'warung' | 'sedekah';
+const VALID_TABS: RedeemTab[] = ['sembako', 'warung', 'sedekah'];
 
 const Redeem: React.FC = () => {
   const {
@@ -48,10 +52,27 @@ const Redeem: React.FC = () => {
     setActiveVoucher,
   } = useApp();
 
-  const [activeSegment, setActiveSegment] = useState<'sembako' | 'warung' | 'sedekah'>('sembako');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tabParam = searchParams.get('tab');
+  // Tab mengikuti URL agar tautan langsung (/redeem?tab=sedekah) bekerja tanpa effect.
+  const activeSegment: RedeemTab = VALID_TABS.includes(tabParam as RedeemTab)
+    ? (tabParam as RedeemTab)
+    : 'sembako';
+  const setActiveSegment = (next: RedeemTab) => {
+    const params = new URLSearchParams(searchParams);
+    if (next === 'sembako') {
+      params.delete('tab');
+    } else {
+      params.set('tab', next);
+    }
+    setSearchParams(params, { replace: true });
+  };
   const [wishlist, setWishlist] = useState<string[]>(() => {
     try {
-      return JSON.parse(localStorage.getItem('bh_wishlist') ?? '[]') as string[];
+      const parsed: unknown = JSON.parse(localStorage.getItem('bh_wishlist') ?? '[]');
+      return Array.isArray(parsed)
+        ? parsed.filter((entry): entry is string => typeof entry === 'string')
+        : [];
     } catch {
       return [];
     }
@@ -163,7 +184,7 @@ const Redeem: React.FC = () => {
           <IonSegment
             value={activeSegment}
             onIonChange={(e) =>
-              setActiveSegment(e.detail.value as 'sembako' | 'warung' | 'sedekah')
+              setActiveSegment(e.detail.value as RedeemTab)
             }
             style={
               {
@@ -551,7 +572,7 @@ const Redeem: React.FC = () => {
                       <IonButton
                         color="danger"
                         onClick={() => handleDonate(1000)}
-                        disabled={currentUser.points < 100}
+                        disabled={currentUser.points < 1000}
                         style={{ '--border-radius': '10px', minHeight: '44px', fontWeight: '700' }}
                       >
                         1.000 Poin

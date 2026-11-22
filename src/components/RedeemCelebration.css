@@ -26,8 +26,8 @@
   color: #ffffff;
   box-shadow: 0 14px 32px rgba(4, 120, 87, 0.42);
   transform: translateX(-50%);
-  animation: bh-redeem-in 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) both,
-    bh-redeem-out 0.4s ease-in 2s both;
+  /* Satu keyframe untuk masuk + keluar: dua animasi pada properti sama saling menimpa. */
+  animation: bh-redeem-pop 2.4s ease-in-out both;
 }
 
 .bh-redeem-rays {
@@ -129,19 +129,20 @@
   }
 }
 
-@keyframes bh-redeem-in {
-  from {
+@keyframes bh-redeem-pop {
+  0% {
     opacity: 0;
     transform: translateX(-50%) translateY(-26px) scale(0.75);
   }
-  to {
+  15% {
     opacity: 1;
     transform: translateX(-50%) translateY(0) scale(1);
   }
-}
-
-@keyframes bh-redeem-out {
-  to {
+  75% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+  100% {
     opacity: 0;
     transform: translateX(-50%) translateY(-18px) scale(0.9);
   }

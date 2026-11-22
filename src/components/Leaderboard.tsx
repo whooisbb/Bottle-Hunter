@@ -7,6 +7,7 @@ interface LeaderboardProps {
   name: string;
   rt: string;
   points: number;
+  currentUserId?: string;
   residents: { id: string; name: string; rt: string; points: number; avatar: string }[];
 }
 
@@ -22,16 +23,25 @@ interface Entry {
 
 const MEDALS = ['🥇', '🥈', '🥉'];
 
-const Leaderboard: React.FC<LeaderboardProps> = ({ name, rt, points, residents }) => {
+const Leaderboard: React.FC<LeaderboardProps> = ({
+  name,
+  rt,
+  points,
+  currentUserId = 'me',
+  residents,
+}) => {
   const entries = useMemo<Entry[]>(
     () =>
       [
-        ...residents.map((resident) => ({ ...resident, isMe: false })),
+        // User yang sedang login sudah punya entri statis di data warga; jangan duplikat.
+        ...residents
+          .filter((resident) => resident.id !== currentUserId && resident.id !== 'me')
+          .map((resident) => ({ ...resident, isMe: false })),
         { id: 'me', name: `${name} (Kamu)`, rt, points, avatar: '🙋‍♀️', isMe: true },
       ]
         .sort((a, b) => b.points - a.points)
         .map((entry, index) => ({ ...entry, rank: index + 1 })),
-    [name, rt, points, residents]
+    [name, rt, points, currentUserId, residents]
   );
 
   const myRank = entries.find((entry) => entry.isMe)?.rank ?? 0;
@@ -44,7 +54,7 @@ const Leaderboard: React.FC<LeaderboardProps> = ({ name, rt, points, residents }
         <div className="bh-lb-head">
           <div>
             <strong>Papan Peringkat Warga</strong>
-            <span>RW 05 · Ranking poin bulan ini</span>
+            <span>RW 05 · Ranking poin warga</span>
           </div>
           <span className="bh-lb-rank">#{myRank}</span>
         </div>

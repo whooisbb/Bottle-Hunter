@@ -12,8 +12,8 @@
   color: #ffffff;
   box-shadow: 0 12px 30px rgba(109, 40, 217, 0.4);
   transform: translateX(-50%);
-  animation: bh-levelup-in 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) both,
-    bh-levelup-out 0.4s ease-in 2s both;
+  /* Satu keyframe untuk masuk + keluar agar animasi masuk tidak tertutup. */
+  animation: bh-levelup-pop 2.4s ease-in-out both;
   pointer-events: none;
 }
 
@@ -52,19 +52,20 @@
   animation-delay: calc(var(--i) * 60ms);
 }
 
-@keyframes bh-levelup-in {
-  from {
+@keyframes bh-levelup-pop {
+  0% {
     opacity: 0;
     transform: translateX(-50%) translateY(-24px) scale(0.8);
   }
-  to {
+  15% {
     opacity: 1;
     transform: translateX(-50%) translateY(0) scale(1);
   }
-}
-
-@keyframes bh-levelup-out {
-  to {
+  75% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+  100% {
     opacity: 0;
     transform: translateX(-50%) translateY(-18px) scale(0.95);
   }

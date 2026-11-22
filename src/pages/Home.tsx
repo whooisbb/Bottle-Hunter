@@ -53,13 +53,15 @@ const Home: React.FC = () => {
   const { currentUser, currentRole, activities: allActivities, sembakoItems, logout } = useApp();
   const navigate = useNavigate();
 
-  // Riwayat kini per-user; data lama tanpa userId tetap tampil sebagai fallback.
+  // Riwayat kini per-user; data lama tanpa userId hanya fallback untuk warga.
   const activities = useMemo(
     () =>
       allActivities.filter(
-        (activity) => !activity.userId || activity.userId === currentUser.id
+        (activity) =>
+          activity.userId === currentUser.id ||
+          (currentRole === 'warga' && !activity.userId)
       ),
-    [allActivities, currentUser.id]
+    [allActivities, currentRole, currentUser.id]
   );
 
   const animatedPoints = useAnimatedNumber(currentUser.points);
@@ -81,7 +83,8 @@ const Home: React.FC = () => {
     if (previous.role === currentRole && currentUser.points > previous.points) {
       setGainedPoints(currentUser.points - previous.points);
       setCelebrating(true);
-      const timeout = window.setTimeout(() => setCelebrating(false), 1800);
+      // Partikel terakhir selesai ~2055ms (1600ms + delay), jangan dipotong.
+      const timeout = window.setTimeout(() => setCelebrating(false), 2200);
       return () => window.clearTimeout(timeout);
     }
   }, [currentUser.points, currentRole]);
@@ -450,6 +453,7 @@ const Home: React.FC = () => {
             name={currentUser.name}
             rt={currentUser.rt}
             points={currentUser.points}
+            currentUserId={currentUser.id}
             residents={RW_LEADERBOARD}
           />
 
@@ -461,9 +465,12 @@ const Home: React.FC = () => {
             <IonGrid className="ion-no-padding">
               <IonRow>
                 <IonCol size="4">
-                  <div
-                    onClick={() => navigate('/redeem')}
+                  <button
+                    type="button"
+                    onClick={() => navigate('/redeem?tab=sembako')}
                     style={{
+                      width: '100%',
+                      fontFamily: 'inherit',
                       background: '#FFFFFF',
                       border: '1px solid #E2E8F0',
                       borderRadius: '14px',
@@ -493,13 +500,16 @@ const Home: React.FC = () => {
                       Tukar Sembako
                     </div>
                     <div style={{ fontSize: '11px', color: '#64748B', marginTop: '2px' }}>Beras & Minyak</div>
-                  </div>
+                  </button>
                 </IonCol>
 
                 <IonCol size="4">
-                  <div
+                  <button
+                    type="button"
                     onClick={() => navigate('/setor')}
                     style={{
+                      width: '100%',
+                      fontFamily: 'inherit',
                       background: '#FFFFFF',
                       border: '1px solid #E2E8F0',
                       borderRadius: '14px',
@@ -529,13 +539,16 @@ const Home: React.FC = () => {
                       Jemput Botol
                     </div>
                     <div style={{ fontSize: '11px', color: '#64748B', marginTop: '2px' }}>1 Karung Diambil</div>
-                  </div>
+                  </button>
                 </IonCol>
 
                 <IonCol size="4">
-                  <div
-                    onClick={() => navigate('/redeem')}
+                  <button
+                    type="button"
+                    onClick={() => navigate('/redeem?tab=sedekah')}
                     style={{
+                      width: '100%',
+                      fontFamily: 'inherit',
                       background: '#FFFFFF',
                       border: '1px solid #E2E8F0',
                       borderRadius: '14px',
@@ -565,7 +578,7 @@ const Home: React.FC = () => {
                       Sedekah Poin
                     </div>
                     <div style={{ fontSize: '11px', color: '#64748B', marginTop: '2px' }}>Bantu Lansia RW</div>
-                  </div>
+                  </button>
                 </IonCol>
               </IonRow>
             </IonGrid>

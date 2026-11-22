@@ -1,6 +1,7 @@
 import React from 'react';
 
 import type { ActivityItem } from '../types';
+import { getActivityTimestamp } from '../utils/activityDate';
 import './StreakCard.css';
 
 interface StreakCardProps {
@@ -8,38 +9,12 @@ interface StreakCardProps {
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const MONTHS: Record<string, number> = {
-  jan: 0,
-  feb: 1,
-  mar: 2,
-  apr: 3,
-  mei: 4,
-  jun: 5,
-  jul: 6,
-  agu: 7,
-  aug: 7,
-  sep: 8,
-  okt: 9,
-  nov: 10,
-  des: 11,
-};
 const DAY_NAMES = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 
-const getDayOffset = (text: string): number | null => {
-  const value = text.trim().toLowerCase();
+const getDayOffset = (activity: ActivityItem): number => {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-
-  if (value.startsWith('baru saja') || value.startsWith('hari ini')) return 0;
-  if (value.startsWith('kemarin')) return 1;
-
-  const match = value.match(/(\d{1,2})\s+([a-z]{3})\s+(\d{4})/);
-  if (!match) return null;
-
-  const month = MONTHS[match[2].slice(0, 3)];
-  if (month === undefined) return null;
-
-  const date = new Date(Number(match[3]), month, Number(match[1]));
+  const date = new Date(getActivityTimestamp(activity));
   date.setHours(0, 0, 0, 0);
   return Math.round((today.getTime() - date.getTime()) / DAY_MS);
 };
@@ -48,8 +23,8 @@ const StreakCard: React.FC<StreakCardProps> = ({ activities }) => {
   const depositDays = new Set(
     activities
       .filter((activity) => activity.type === 'deposit')
-      .map((activity) => getDayOffset(activity.date))
-      .filter((offset): offset is number => offset !== null && offset >= 0)
+      .map(getDayOffset)
+      .filter((offset) => offset >= 0)
   );
 
   let cursor = depositDays.has(0) ? 0 : depositDays.has(1) ? 1 : -1;

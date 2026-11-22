@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 
 import {
   BOTTLE_CATEGORIES,
@@ -22,6 +22,7 @@ import type {
   UserProfile,
   UserRole,
 } from '../types';
+import { createId } from '../utils/id';
 
 export interface ActiveVoucherModal {
   code: string;
@@ -66,53 +67,87 @@ interface AppContextType {
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
+const VALID_ROLES: UserRole[] = ['warga', 'petugas', 'admin'];
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const hasFiniteNumber = (value: unknown, key: string): boolean =>
+  isRecord(value) && typeof value[key] === 'number' && Number.isFinite(value[key]);
+
+/** localStorage bisa berisi JSON valid tetapi bertipe salah; jangan sampai merusak seluruh app. */
+const loadStored = <T,>(key: string, fallback: T, isValid: (value: unknown) => boolean): T => {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return fallback;
+    const parsed: unknown = JSON.parse(raw);
+    return isValid(parsed) ? (parsed as T) : fallback;
+  } catch {
+    return fallback;
+  }
+};
+
+const isValidUsers = (value: unknown): boolean =>
+  isRecord(value) && hasFiniteNumber(value.warga, 'points');
+
+const isArrayOfRecords = (value: unknown): boolean =>
+  Array.isArray(value) && value.every((entry) => isRecord(entry));
+
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [users, setUsers] = useState<Record<string, UserProfile>>(() => {
-    const saved = localStorage.getItem('bh_users');
-    return saved ? JSON.parse(saved) : INITIAL_USERS;
-  });
+  const [users, setUsers] = useState<Record<string, UserProfile>>(() =>
+    loadStored('bh_users', INITIAL_USERS, isValidUsers)
+  );
 
   const [currentRole, setCurrentRole] = useState<UserRole>(() => {
-    const saved = localStorage.getItem('bh_current_role');
-    return (saved as UserRole) || 'warga';
+    try {
+      const saved = localStorage.getItem('bh_current_role');
+      return VALID_ROLES.includes(saved as UserRole) ? (saved as UserRole) : 'warga';
+    } catch {
+      return 'warga';
+    }
   });
 
-  const [activities, setActivities] = useState<ActivityItem[]>(() => {
-    const saved = localStorage.getItem('bh_activities');
-    return saved ? JSON.parse(saved) : INITIAL_ACTIVITIES;
-  });
+  const [activities, setActivities] = useState<ActivityItem[]>(() =>
+    loadStored('bh_activities', INITIAL_ACTIVITIES, isArrayOfRecords)
+  );
 
-  const [pickupRequests, setPickupRequests] = useState<PickupRequest[]>(() => {
-    const saved = localStorage.getItem('bh_pickups');
-    return saved ? JSON.parse(saved) : INITIAL_PICKUP_REQUESTS;
-  });
+  const [pickupRequests, setPickupRequests] = useState<PickupRequest[]>(() =>
+    loadStored('bh_pickups', INITIAL_PICKUP_REQUESTS, isArrayOfRecords)
+  );
 
-  const [sembakoItems, setSembakoItems] = useState<SembakoItem[]>(() => {
-    const saved = localStorage.getItem('bh_sembako');
-    return saved ? JSON.parse(saved) : INITIAL_SEMBAKO_ITEMS;
-  });
+  const [sembakoItems, setSembakoItems] = useState<SembakoItem[]>(() =>
+    loadStored('bh_sembako', INITIAL_SEMBAKO_ITEMS, isArrayOfRecords)
+  );
 
-  const [warungVouchers, setWarungVouchers] = useState<SembakoItem[]>(() => {
-    const saved = localStorage.getItem('bh_vouchers');
-    return saved ? JSON.parse(saved) : INITIAL_WARUNG_VOUCHERS;
-  });
+  const [warungVouchers, setWarungVouchers] = useState<SembakoItem[]>(() =>
+    loadStored('bh_vouchers', INITIAL_WARUNG_VOUCHERS, isArrayOfRecords)
+  );
 
-  const [communityPool, setCommunityPool] = useState<CommunityPool>(() => {
-    const saved = localStorage.getItem('bh_pool');
-    return saved ? JSON.parse(saved) : INITIAL_COMMUNITY_POOL;
-  });
+  const [communityPool, setCommunityPool] = useState<CommunityPool>(() =>
+    loadStored('bh_pool', INITIAL_COMMUNITY_POOL, (value) => hasFiniteNumber(value, 'collectedPoints'))
+  );
 
-  const [ledger, setLedger] = useState<RWLedger>(() => {
-    const saved = localStorage.getItem('bh_ledger');
-    return saved ? JSON.parse(saved) : INITIAL_LEDGER;
-  });
+  const [ledger, setLedger] = useState<RWLedger>(() =>
+    loadStored('bh_ledger', INITIAL_LEDGER, (value) => hasFiniteNumber(value, 'totalKgCollected'))
+  );
 
-  const [notifications, setNotifications] = useState<AppNotification[]>(() => {
-    const saved = localStorage.getItem('bh_notifications');
-    return saved ? JSON.parse(saved) : INITIAL_NOTIFICATIONS;
-  });
+  const [notifications, setNotifications] = useState<AppNotification[]>(() =>
+    loadStored('bh_notifications', INITIAL_NOTIFICATIONS, isArrayOfRecords)
+  );
 
   const [activeVoucher, setActiveVoucher] = useState<ActiveVoucherModal | null>(null);
+
+  // Saldo harus divalidasi terhadap nilai terbaru, bukan closure render.
+  // React state update bisa tertunda, jadi ref dipakai sebagai sumber kebenaran sinkron.
+  const usersRef = useRef(users);
+
+  const commitUsers = (
+    updater: (prev: Record<string, UserProfile>) => Record<string, UserProfile>
+  ) => {
+    const next = updater(usersRef.current);
+    usersRef.current = next;
+    setUsers(next);
+  };
 
   useEffect(() => {
     localStorage.setItem('bh_users', JSON.stringify(users));
@@ -150,7 +185,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     localStorage.setItem('bh_notifications', JSON.stringify(notifications));
   }, [notifications]);
 
-  const currentUser = users[currentRole] || users.warga;
+  const storedUser = users[currentRole];
+  const roleKey: UserRole =
+    storedUser && VALID_ROLES.includes(storedUser.role) ? storedUser.role : 'warga';
+  const currentUser = users[roleKey] ?? users.warga;
 
   const unreadCount = notifications.filter(
     (notification) => notification.userId === currentUser.id && !notification.read
@@ -166,7 +204,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   ) => {
     setNotifications((prev) => [
       {
-        id: `notif-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        id: createId('notif'),
         userId,
         kind,
         title,
@@ -227,7 +265,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     note?: string
   ) => {
     const newReq: PickupRequest = {
-      id: `req-${Date.now()}`,
+      id: createId('req'),
       residentId: currentUser.id,
       residentName: currentUser.name,
       address: currentUser.address,
@@ -288,21 +326,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const bonusPoints = Math.round(basePoints * bonusMultiplier);
     const totalPointsEarned = basePoints + bonusPoints;
 
-    // Update user points
-    setUsers((prev) => {
-      const updated = { ...prev };
-      // find which role key matches targetUserId
-      const roleKey = Object.keys(updated).find((k) => updated[k].id === targetUserId) || 'warga';
-      updated[roleKey] = {
-        ...updated[roleKey],
-        points: updated[roleKey].points + totalPointsEarned,
-      };
-      return updated;
-    });
+    // Update user points. Commit sinkron agar saldo di activity tidak bisa tertukar.
+    const depositRoleKey =
+      Object.keys(usersRef.current).find((key) => usersRef.current[key].id === targetUserId) ||
+      'warga';
+    const depositOwner = usersRef.current[depositRoleKey] ?? usersRef.current.warga;
+    const balanceAfter = depositOwner.points + totalPointsEarned;
+    commitUsers((prev) => ({
+      ...prev,
+      [depositRoleKey]: { ...(prev[depositRoleKey] ?? prev.warga), points: balanceAfter },
+    }));
 
     // Record activity
+    const now = Date.now();
     const newActivity: ActivityItem = {
-      id: `act-${Date.now()}`,
+      id: createId('act'),
       type: 'deposit',
       title: `Setor ${weightKg} Kg ${category.name}`,
       description: isCleanAndFlattened
@@ -310,10 +348,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         : 'Setoran reguler Bank Sampah RW 05',
       points: totalPointsEarned,
       date: 'Baru saja',
+      timestamp: now,
+      balanceAfter,
       bonusApplied: isCleanAndFlattened,
       status: 'Berhasil',
       userId: targetUserId,
-      reference: `SET-${Date.now().toString().slice(-6)}`,
+      reference: `SET-${now.toString().slice(-6)}`,
       metadata: {
         weightKg,
         category: category.name,
@@ -345,12 +385,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const redeemItem = (
     item: SembakoItem
   ): { success: boolean; message: string; voucherCode?: string } => {
-    if (currentUser.points < item.pointsCost) {
+    const owner = usersRef.current[roleKey] ?? usersRef.current.warga;
+    if (!owner || owner.points < item.pointsCost) {
       return {
         success: false,
         message: `Poin tidak mencukupi. Anda butuh ${item.pointsCost.toLocaleString(
           'id-ID'
-        )} poin, saldo Anda ${currentUser.points.toLocaleString('id-ID')} poin.`,
+        )} poin, saldo Anda ${(owner?.points ?? 0).toLocaleString('id-ID')} poin.`,
       };
     }
     if (item.stock <= 0) {
@@ -360,13 +401,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       };
     }
 
-    // Deduct user points
-    setUsers((prev) => ({
+    const now = Date.now();
+    const balanceAfter = owner.points - item.pointsCost;
+
+    // Deduct user points. Ref diperbarui dulu supaya klik cepat kedua gagal validasi.
+    commitUsers((prev) => ({
       ...prev,
-      [currentRole]: {
-        ...currentUser,
-        points: currentUser.points - item.pointsCost,
-      },
+      [roleKey]: { ...(prev[roleKey] ?? prev.warga), points: balanceAfter },
     }));
 
     // Decrease stock
@@ -380,12 +421,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       );
     }
 
-    const voucherCode = `BH-${Math.floor(1000 + Math.random() * 9000)}-${Date.now()
+    const voucherCode = `BH-${Math.floor(1000 + Math.random() * 9000)}-${now
       .toString()
       .slice(-4)}`;
 
     const newActivity: ActivityItem = {
-      id: `act-${Date.now()}`,
+      id: createId('act'),
       type: 'redeem',
       title: `Tukar ${item.name}`,
       description:
@@ -394,8 +435,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           : `Gunakan di ${item.vendorName || 'Warung Mitra RT'}`,
       points: -item.pointsCost,
       date: 'Baru saja',
+      timestamp: now,
+      balanceAfter,
       status: 'Berhasil',
-      userId: currentUser.id,
+      userId: owner.id,
       reference: voucherCode,
       metadata: {
         vendor: item.category === 'sembako' ? 'Balai Warga RW 05' : item.vendorName,
@@ -442,19 +485,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const donatePoints = (amount: number): { success: boolean; message: string } => {
-    if (currentUser.points < amount) {
+    const owner = usersRef.current[roleKey] ?? usersRef.current.warga;
+    if (!owner || owner.points < amount) {
       return {
         success: false,
         message: `Poin tidak mencukupi untuk sedekah ${amount.toLocaleString('id-ID')} poin.`,
       };
     }
 
-    setUsers((prev) => ({
+    const now = Date.now();
+    const balanceAfter = owner.points - amount;
+    commitUsers((prev) => ({
       ...prev,
-      [currentRole]: {
-        ...currentUser,
-        points: currentUser.points - amount,
-      },
+      [roleKey]: { ...(prev[roleKey] ?? prev.warga), points: balanceAfter },
     }));
 
     setCommunityPool((prev) => ({
@@ -464,15 +507,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }));
 
     const newActivity: ActivityItem = {
-      id: `act-${Date.now()}`,
+      id: createId('act'),
       type: 'donation',
       title: `Sedekah ${amount.toLocaleString('id-ID')} Poin`,
       description: 'Program Sembako Lansia & Warga Prasejahtera RW 05',
       points: -amount,
       date: 'Baru saja',
+      timestamp: now,
+      balanceAfter,
       status: 'Berhasil',
-      userId: currentUser.id,
-      reference: `SED-${Date.now().toString().slice(-6)}`,
+      userId: owner.id,
+      reference: `SED-${now.toString().slice(-6)}`,
     };
     setActivities((prev) => [newActivity, ...prev]);
 

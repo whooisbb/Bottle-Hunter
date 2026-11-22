@@ -32,7 +32,8 @@ import type { ActivityItem } from '../types';
 import {
   formatAbsoluteDate,
   formatDayHeading,
-  parseActivityDate,
+  formatRelativeTime,
+  getActivityTimestamp,
 } from '../utils/activityDate';
 import './Riwayat.css';
 
@@ -83,29 +84,32 @@ const Riwayat: React.FC = () => {
   const [selected, setSelected] = useState<ActivityItem | null>(null);
   const [copied, setCopied] = useState(false);
 
-  // Aktivitas lama tanpa userId tetap tampil sebagai fallback bagi warga.
+  // Aktivitas lama tanpa userId hanya dianggap milik warga (data warisan).
   const owned = useMemo(
     () =>
       activities.filter(
-        (activity) => !activity.userId || activity.userId === currentUser.id
+        (activity) =>
+          activity.userId === currentUser.id ||
+          (currentRole === 'warga' && !activity.userId)
       ),
-    [activities, currentUser.id]
+    [activities, currentRole, currentUser.id]
   );
 
   const chronological = useMemo(
-    () =>
-      [...owned].sort(
-        (a, b) => parseActivityDate(b.date, now) - parseActivityDate(a.date, now)
-      ),
+    () => [...owned].sort((a, b) => getActivityTimestamp(b, now) - getActivityTimestamp(a, now)),
     [owned, now]
   );
 
-  // Saldo setelah tiap transaksi, dihitung mundur dari saldo saat ini.
+  // Saldo setelah tiap transaksi: pakai nilai yang disimpan saat transaksi,
+  // dengan fallback rekonstruksi untuk data lama.
   const saldoMap = useMemo(() => {
     const map = new Map<string, number>();
     let balance = currentUser.points;
     chronological.forEach((activity) => {
-      map.set(activity.id, balance);
+      map.set(
+        activity.id,
+        typeof activity.balanceAfter === 'number' ? activity.balanceAfter : balance
+      );
       balance -= activity.points;
     });
     return map;
@@ -118,7 +122,7 @@ const Riwayat: React.FC = () => {
     const result = chronological.filter((activity) => {
       if (typeFilter !== 'all' && activity.type !== typeFilter) return false;
 
-      const timestamp = parseActivityDate(activity.date, now);
+      const timestamp = getActivityTimestamp(activity, now);
       if (range === '7' && timestamp < now.getTime() - 7 * 24 * 60 * 60 * 1000) return false;
       if (range === '30' && timestamp < now.getTime() - 30 * 24 * 60 * 60 * 1000) return false;
       if (range === 'month' && timestamp < monthStart) return false;
@@ -140,11 +144,11 @@ const Riwayat: React.FC = () => {
 
     return result.sort((a, b) => {
       if (sort === 'oldest') {
-        return parseActivityDate(a.date, now) - parseActivityDate(b.date, now);
+        return getActivityTimestamp(a, now) - getActivityTimestamp(b, now);
       }
       if (sort === 'highest') return b.points - a.points;
       if (sort === 'lowest') return a.points - b.points;
-      return parseActivityDate(b.date, now) - parseActivityDate(a.date, now);
+      return getActivityTimestamp(b, now) - getActivityTimestamp(a, now);
     });
   }, [chronological, query, typeFilter, range, sort, now]);
 
@@ -167,7 +171,7 @@ const Riwayat: React.FC = () => {
       'BOTTLE HUNTER RW 05 — STRUK TRANSAKSI',
       selected.title,
       `Status: ${selected.status}`,
-      `Waktu: ${formatAbsoluteDate(parseActivityDate(selected.date, now))}`,
+      `Waktu: ${formatAbsoluteDate(getActivityTimestamp(selected, now))}`,
       `Kode: ${selected.reference ?? '-'}`,
       `Poin: ${selected.points > 0 ? '+' : ''}${selected.points.toLocaleString('id-ID')}`,
       `Saldo setelah transaksi: ${saldoAfter.toLocaleString('id-ID')} poin`,
@@ -298,7 +302,8 @@ const Riwayat: React.FC = () => {
 
           <div className="bh-hist-selects">
             <label>
-              <IonIcon icon={calendarOutline} />
+              <IonIcon icon={calendarOutline} aria-hidden="true" />
+              <span className="bh-sr-only">Filter waktu</span>
               <IonSelect
                 value={range}
                 interface="popover"
@@ -312,7 +317,8 @@ const Riwayat: React.FC = () => {
               </IonSelect>
             </label>
             <label>
-              <IonIcon icon={funnelOutline} />
+              <IonIcon icon={funnelOutline} aria-hidden="true" />
+              <span className="bh-sr-only">Urutkan transaksi</span>
               <IonSelect
                 value={sort}
                 interface="popover"
@@ -351,12 +357,10 @@ const Riwayat: React.FC = () => {
             <div className="bh-hist-list">
               {visible.map((activity, index) => {
                 const meta = TYPE_META[activity.type];
-                const timestamp = parseActivityDate(activity.date, now);
-                const heading = formatDayHeading(timestamp);
+                const timestamp = getActivityTimestamp(activity, now);
+                const heading = formatDayHeading(timestamp, now);
                 const previousHeading =
-                  index > 0
-                    ? formatDayHeading(parseActivityDate(visible[index - 1].date, now))
-                    : null;
+                  index > 0 ? formatDayHeading(getActivityTimestamp(visible[index - 1], now), now) : null;
                 const isIncome = activity.points >= 0;
 
                 return (
@@ -381,7 +385,7 @@ const Riwayat: React.FC = () => {
                         <span className="bh-hist-row-desc">{activity.description}</span>
                         <span className="bh-hist-row-meta">
                           <span className="bh-hist-row-kind">{meta.label}</span>
-                          <span>{activity.date}</span>
+                          <span>{formatRelativeTime(timestamp, now.getTime())}</span>
                           {activity.reference && (
                             <span className="bh-hist-row-ref">#{activity.reference}</span>
                           )}
@@ -452,7 +456,7 @@ const Riwayat: React.FC = () => {
                 <div className="bh-receipt-lines">
                   <div>
                     <span>Waktu transaksi</span>
-                    <strong>{formatAbsoluteDate(parseActivityDate(selected.date, now))}</strong>
+                    <strong>{formatAbsoluteDate(getActivityTimestamp(selected, now))}</strong>
                   </div>
                   <div>
                     <span>Catatan waktu</span>

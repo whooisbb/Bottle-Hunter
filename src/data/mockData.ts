@@ -11,6 +11,21 @@ import type {
   UserProfile,
 } from '../types';
 
+const moduleNow = new Date();
+
+const todayAt = (hours: number, minutes: number): number => {
+  const date = new Date(moduleNow);
+  date.setHours(hours, minutes, 0, 0);
+  return date.getTime();
+};
+
+const daysAgoAt = (days: number, hours: number, minutes: number): number => {
+  const date = new Date(moduleNow);
+  date.setDate(date.getDate() - days);
+  date.setHours(hours, minutes, 0, 0);
+  return date.getTime();
+};
+
 export const INITIAL_USERS: Record<string, UserProfile> = {
   warga: {
     id: 'user-warga-01',
@@ -83,6 +98,8 @@ export const INITIAL_ACTIVITIES: ActivityItem[] = [
     status: 'Berhasil',
     userId: 'user-warga-01',
     reference: 'SET-1101',
+    timestamp: todayAt(10, 15),
+    balanceAfter: 2450,
     metadata: { weightKg: 3.5, category: 'Botol PET Bersih & Pipih', bonusPoints: 245 },
   },
   {
@@ -95,6 +112,8 @@ export const INITIAL_ACTIVITIES: ActivityItem[] = [
     status: 'Berhasil',
     userId: 'user-warga-01',
     reference: 'VN-8841',
+    timestamp: daysAgoAt(1, 16, 30),
+    balanceAfter: 980,
     metadata: { vendor: 'Balai Warga RW 05' },
   },
   {
@@ -108,6 +127,8 @@ export const INITIAL_ACTIVITIES: ActivityItem[] = [
     status: 'Berhasil',
     userId: 'user-warga-01',
     reference: 'SET-1014',
+    timestamp: new Date(2026, 10, 14, 9, 0).getTime(),
+    balanceAfter: 2480,
     metadata: { weightKg: 2, category: 'Kaleng Minuman Alumunium', bonusPoints: 0 },
   },
   {
@@ -120,6 +141,8 @@ export const INITIAL_ACTIVITIES: ActivityItem[] = [
     status: 'Berhasil',
     userId: 'user-warga-01',
     reference: 'SED-2026-11',
+    timestamp: new Date(2026, 10, 10, 19, 20).getTime(),
+    balanceAfter: 480,
   },
 ];
 
@@ -454,10 +477,10 @@ export const MONTHLY_FINANCE_HISTORY: MonthlyFinanceEntry[] = [
 
 // Papan peringkat warga RW 05. Poin warga berjalan disisipkan dari state aplikasi.
 export const RW_LEADERBOARD: { id: string; name: string; rt: string; points: number; avatar: string }[] = [
-  { id: 'lb-1', name: 'Pak Bambang (Ketua RW)', rt: '01', points: 3500, avatar: '👨‍💼' },
+  { id: 'user-admin-01', name: 'Pak Bambang (Ketua RW)', rt: '01', points: 3500, avatar: '👨‍💼' },
   { id: 'lb-2', name: 'Bu Rina Wijaya', rt: '04', points: 3100, avatar: '👩‍🌾' },
   { id: 'lb-3', name: 'Mas Hendro', rt: '02', points: 2680, avatar: '🧑‍🔧' },
   { id: 'lb-4', name: 'Bu Sari Puspita', rt: '05', points: 2120, avatar: '👩‍🍳' },
-  { id: 'lb-5', name: 'Budi Santoso', rt: '02', points: 1200, avatar: '🛵' },
+  { id: 'user-petugas-01', name: 'Budi Santoso', rt: '02', points: 1200, avatar: '🛵' },
   { id: 'lb-6', name: 'Dek Ayu Lestari', rt: '03', points: 860, avatar: '👧' },
 ];

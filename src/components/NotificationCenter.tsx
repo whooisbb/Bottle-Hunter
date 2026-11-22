@@ -13,11 +13,12 @@ import {
   ticketOutline,
   trashOutline,
 } from 'ionicons/icons';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { useApp } from '../context/AppContext';
 import type { AppNotification, NotificationKind } from '../types';
+import { formatRelativeTime } from '../utils/activityDate';
 import './NotificationCenter.css';
 
 const KIND_META: Record<
@@ -62,6 +63,12 @@ const NotificationCenter: React.FC = () => {
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
   const [onlyUnread, setOnlyUnread] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const mine = useMemo(
     () =>
@@ -160,7 +167,7 @@ const NotificationCenter: React.FC = () => {
             ) : (
               <div className="bh-notif-items">
                 {visible.map((notification) => {
-                  const meta = KIND_META[notification.kind];
+                  const meta = KIND_META[notification.kind] ?? KIND_META.system;
                   return (
                     <button
                       type="button"
@@ -182,7 +189,7 @@ const NotificationCenter: React.FC = () => {
                         <span className="bh-notif-text">{notification.body}</span>
                         <span className="bh-notif-meta">
                           <span className="bh-notif-kind">{meta.label}</span>
-                          <span>{notification.date}</span>
+                          <span>{formatRelativeTime(notification.timestamp, now)}</span>
                           {notification.reference && (
                             <span className="bh-notif-ref">#{notification.reference}</span>
                           )}
