@@ -205,17 +205,17 @@ const Home: React.FC = () => {
                 </div>
                 <div style={{ fontSize: '12px', color: '#64748B' }}>
                   {currentRole === 'petugas'
-                    ? 'Anda dapat menimbang botol & menerima jemputan warga di tab Setor.'
-                    : 'Anda dapat memantau perputaran kas & hasil penjualan di tab Transparansi.'}
+                    ? 'Pantau antrean jemputan & setoran harian di dashboard petugas.'
+                    : 'Pantau kas, stok, dan program sedekah di dashboard admin.'}
                 </div>
               </div>
               <IonButton
                 size="small"
                 color={currentRole === 'petugas' ? 'warning' : 'dark'}
-                onClick={() => navigate(currentRole === 'petugas' ? '/setor' : '/ledger')}
+                onClick={() => navigate('/dashboard')}
                 style={{ fontSize: '12px', fontWeight: 'bold' }}
               >
-                Buka
+                Dashboard
               </IonButton>
             </div>
           )}

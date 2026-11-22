@@ -15,12 +15,14 @@ import {
   pieChartOutline,
   receiptOutline,
   scaleOutline,
+  speedometerOutline,
 } from 'ionicons/icons';
 import React from 'react';
 import { Navigate, Route, useLocation } from 'react-router-dom';
 
-import { AppProvider } from './context/AppContext';
+import { AppProvider, useApp } from './context/AppContext';
 /* Pages */
+import Dashboard from './pages/Dashboard';
 import Home from './pages/Home';
 import Ledger from './pages/Ledger';
 import Login from './pages/Login';
@@ -53,6 +55,7 @@ setupIonicReact({
 
 const AppRoutes: React.FC = () => {
   const location = useLocation();
+  const { currentRole } = useApp();
   const isLoginPage = location.pathname === '/login';
 
   return (
@@ -60,6 +63,7 @@ const AppRoutes: React.FC = () => {
       <IonRouterOutlet>
         <Route path="/login" element={<Login />} />
         <Route path="/home" element={<Home />} />
+        <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/setor" element={<Setor />} />
         <Route path="/redeem" element={<Redeem />} />
         <Route path="/ledger" element={<Ledger />} />
@@ -76,6 +80,15 @@ const AppRoutes: React.FC = () => {
           boxShadow: '0 -2px 10px rgba(0,0,0,0.03)',
         }}
       >
+        {currentRole !== 'warga' && (
+          <IonTabButton tab="dashboard" href="/dashboard">
+            <IonIcon aria-hidden="true" icon={speedometerOutline} />
+            <IonLabel style={{ fontWeight: '700', fontSize: '10px', marginTop: '2px' }}>
+              Dashboard
+            </IonLabel>
+          </IonTabButton>
+        )}
+
         <IonTabButton tab="home" href="/home">
           <IonIcon aria-hidden="true" icon={homeOutline} />
           <IonLabel style={{ fontWeight: '700', fontSize: '10px', marginTop: '2px' }}>
