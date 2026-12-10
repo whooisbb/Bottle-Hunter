@@ -67,13 +67,54 @@ export interface SembakoItem {
   icon: string;
 }
 
+export type PoolStatus = 'aktif' | 'tercapai' | 'ditutup';
+
+export interface PoolDonor {
+  id: string;
+  userId: string;
+  name: string;
+  rt: string;
+  totalPoints: number;
+  donationCount: number;
+  lastDonatedAt: string;
+}
+
+export interface PoolDonation {
+  id: string;
+  poolId: string;
+  userId: string;
+  userName: string;
+  rt: string;
+  points: number;
+  createdAt: string;
+}
+
+export interface PoolRtBreakdown {
+  rt: string;
+  donorCount: number;
+  totalPoints: number;
+}
+
 export interface CommunityPool {
   id: string;
   title: string;
   description: string;
+  /** Periode kampanye, format YYYY-MM. */
+  period: string;
+  /** Batas akhir penggalangan poin (ISO date). */
+  deadline: string;
+  status: PoolStatus;
   targetPoints: number;
   collectedPoints: number;
+  /** Jumlah donatur unik, diturunkan dari `donors`. */
   donorCount: number;
+  /** Jumlah paket sembako yang ingin dibiayai kampanye ini. */
+  packageTarget: number;
+  /** Poin yang dibutuhkan untuk membiayai satu paket sembako. */
+  pointsPerPackage: number;
+  rtBreakdown: PoolRtBreakdown[];
+  donors: PoolDonor[];
+  history: PoolDonation[];
 }
 
 export interface BatchSale {

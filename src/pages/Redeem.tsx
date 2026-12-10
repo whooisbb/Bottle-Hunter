@@ -8,6 +8,7 @@ import {
   IonGrid,
   IonHeader,
   IonIcon,
+  IonInput,
   IonModal,
   IonPage,
   IonProgressBar,
@@ -26,15 +27,18 @@ import {
   heartOutline,
   informationCircleOutline,
   peopleOutline,
+  podiumOutline,
   receiptOutline,
   sparklesOutline,
   storefrontOutline,
+  timeOutline,
   walletOutline,
 } from 'ionicons/icons';
 import { QRCodeSVG } from 'qrcode.react';
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { SembakoItem } from '../types';
+import { MIN_DONATION_POINTS } from '../utils/poolLedger';
 
 const Redeem: React.FC = () => {
   const {
@@ -46,12 +50,18 @@ const Redeem: React.FC = () => {
     donatePoints,
     activeVoucher,
     setActiveVoucher,
+    poolProgress,
+    poolStatusLabel,
+    poolDaysLeft,
+    donorRanking,
+    rtContribution,
   } = useApp();
 
   const [activeSegment, setActiveSegment] = useState<'sembako' | 'warung' | 'sedekah'>('sembako');
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
   const [toastColor, setToastColor] = useState('success');
+  const [customAmount, setCustomAmount] = useState('');
 
   const handleRedeem = (item: SembakoItem) => {
     const res = redeemItem(item);
@@ -79,10 +89,29 @@ const Redeem: React.FC = () => {
     }
   };
 
-  const poolPercent = Math.min(
-    100,
-    Math.round((communityPool.collectedPoints / communityPool.targetPoints) * 100)
-  );
+  const handleCustomDonate = () => {
+    const amount = Number(customAmount.replace(/[^0-9]/g, ''));
+    if (!amount) {
+      setToastMessage(`Masukkan jumlah poin (minimal ${MIN_DONATION_POINTS} poin).`);
+      setToastColor('warning');
+      setShowToast(true);
+      return;
+    }
+    const res = donatePoints(amount);
+    setToastMessage(res.message);
+    setToastColor(res.success ? 'success' : 'warning');
+    setShowToast(true);
+    if (res.success) setCustomAmount('');
+  };
+
+  const poolPercent = poolProgress.percent;
+  const poolOpen = poolStatusLabel === 'Aktif';
+  const statusColor =
+    poolStatusLabel === 'Aktif'
+      ? { bg: '#DCFCE7', text: '#15803D', border: '#86EFAC' }
+      : poolStatusLabel === 'Target Tercapai'
+        ? { bg: '#DBEAFE', text: '#1D4ED8', border: '#93C5FD' }
+        : { bg: '#F1F5F9', text: '#475569', border: '#CBD5E1' };
 
   return (
     <IonPage>
@@ -139,9 +168,7 @@ const Redeem: React.FC = () => {
         <div style={{ background: '#FFFFFF', padding: '4px 12px 10px', borderBottom: '1px solid #E2E8F0' }}>
           <IonSegment
             value={activeSegment}
-            onIonChange={(e) =>
-              setActiveSegment(e.detail.value as 'sembako' | 'warung' | 'sedekah')
-            }
+            onIonChange={(e) => setActiveSegment(e.detail.value as 'sembako' | 'warung' | 'sedekah')}
             style={{
               '--background': '#F1F5F9',
               borderRadius: '12px',
@@ -174,7 +201,6 @@ const Redeem: React.FC = () => {
 
       <IonContent fullscreen style={{ '--background': '#F8FAFC' }}>
         <IonGrid style={{ maxWidth: '640px', margin: '0 auto', padding: '12px 10px 40px' }}>
-
           {/* TAB 1: PAKET SEMBAKO RW */}
           {activeSegment === 'sembako' && (
             <div>
@@ -194,7 +220,8 @@ const Redeem: React.FC = () => {
               >
                 <IonIcon icon={informationCircleOutline} style={{ fontSize: '20px', flexShrink: 0 }} />
                 <span>
-                  Barang sembako dapat langsung diambil di <strong>Balai RW 05</strong> setiap hari Sabtu & Minggu pukul 09:00 - 15:00 WIB.
+                  Barang sembako dapat langsung diambil di <strong>Balai RW 05</strong> setiap hari Sabtu & Minggu pukul
+                  09:00 - 15:00 WIB.
                 </span>
               </div>
 
@@ -231,14 +258,13 @@ const Redeem: React.FC = () => {
                               🌾
                             </div>
                             <div>
-                              <div style={{ fontSize: '16px', fontWeight: '800', color: '#1E293B' }}>
-                                {item.name}
-                              </div>
+                              <div style={{ fontSize: '16px', fontWeight: '800', color: '#1E293B' }}>{item.name}</div>
                               <div style={{ fontSize: '13px', color: '#64748B', marginTop: '2px' }}>
                                 {item.description}
                               </div>
                               <div style={{ fontSize: '12px', color: '#475569', marginTop: '4px', fontWeight: '600' }}>
-                                Kemasan: {item.unit} • Tersisa: <span style={{ color: '#16A34A' }}>{item.stock} paket</span>
+                                Kemasan: {item.unit} • Tersisa:{' '}
+                                <span style={{ color: '#16A34A' }}>{item.stock} paket</span>
                               </div>
                             </div>
                           </div>
@@ -304,7 +330,8 @@ const Redeem: React.FC = () => {
               >
                 <IonIcon icon={storefrontOutline} style={{ fontSize: '20px', flexShrink: 0 }} />
                 <span>
-                  Voucher belanja berlaku seperti uang tunai di seluruh <strong>Warung Tetangga Mitra RW 05</strong> untuk perputaran ekonomi warga lokal.
+                  Voucher belanja berlaku seperti uang tunai di seluruh <strong>Warung Tetangga Mitra RW 05</strong>{' '}
+                  untuk perputaran ekonomi warga lokal.
                 </span>
               </div>
 
@@ -340,9 +367,7 @@ const Redeem: React.FC = () => {
                             🏪
                           </div>
                           <div>
-                            <div style={{ fontSize: '16px', fontWeight: '800', color: '#1E293B' }}>
-                              {vouch.name}
-                            </div>
+                            <div style={{ fontSize: '16px', fontWeight: '800', color: '#1E293B' }}>{vouch.name}</div>
                             <div style={{ fontSize: '13px', color: '#64748B', marginTop: '2px' }}>
                               {vouch.description}
                             </div>
@@ -422,12 +447,28 @@ const Redeem: React.FC = () => {
                     >
                       <IonIcon icon={heartOutline} />
                     </div>
-                    <div>
+                    <div style={{ flex: 1 }}>
                       <h2 style={{ fontSize: '17px', fontWeight: '800', color: '#1E293B', margin: 0 }}>
                         {communityPool.title}
                       </h2>
-                      <div style={{ fontSize: '12px', color: '#64748B' }}>Solidaritas Warga RW 05</div>
+                      <div style={{ fontSize: '12px', color: '#64748B' }}>
+                        Solidaritas Warga RW 05 · Periode {communityPool.period}
+                      </div>
                     </div>
+                    <span
+                      style={{
+                        fontSize: '11px',
+                        fontWeight: '800',
+                        padding: '4px 8px',
+                        borderRadius: '999px',
+                        background: statusColor.bg,
+                        color: statusColor.text,
+                        border: `1px solid ${statusColor.border}`,
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      {poolStatusLabel}
+                    </span>
                   </div>
 
                   <p style={{ fontSize: '13px', color: '#475569', lineHeight: '1.5', margin: '8px 0 14px' }}>
@@ -435,29 +476,91 @@ const Redeem: React.FC = () => {
                   </p>
 
                   {/* Progress Bar & Metric */}
-                  <div style={{ background: '#F8FAFC', padding: '14px', borderRadius: '14px', border: '1px solid #E2E8F0' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', marginBottom: '6px' }}>
+                  <div
+                    style={{
+                      background: '#F8FAFC',
+                      padding: '14px',
+                      borderRadius: '14px',
+                      border: '1px solid #E2E8F0',
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        fontSize: '13px',
+                        marginBottom: '6px',
+                      }}
+                    >
                       <span style={{ color: '#64748B', fontWeight: '600' }}>Terkumpul:</span>
                       <span style={{ fontWeight: '800', color: '#DC2626' }}>
-                        {communityPool.collectedPoints.toLocaleString('id-ID')} /{' '}
-                        {communityPool.targetPoints.toLocaleString('id-ID')} Poin ({poolPercent}%)
+                        {poolProgress.collectedPoints.toLocaleString('id-ID')} /{' '}
+                        {poolProgress.targetPoints.toLocaleString('id-ID')} Poin ({poolPercent}%)
                       </span>
                     </div>
 
                     <IonProgressBar
-                      value={communityPool.collectedPoints / communityPool.targetPoints}
+                      value={poolProgress.percent / 100}
                       color="danger"
                       style={{ height: '10px', borderRadius: '5px' }}
                     />
 
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: '#64748B', marginTop: '8px' }}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        fontSize: '12px',
+                        color: '#64748B',
+                        marginTop: '8px',
+                      }}
+                    >
                       <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                         <IonIcon icon={peopleOutline} />
                         {communityPool.donorCount} Warga Sudah Sedekah
                       </span>
-                      <span>Target: 20 Paket Beras</span>
+                      <span>
+                        Paket: {poolProgress.packagesFunded} / {poolProgress.packageTarget}
+                      </span>
+                    </div>
+
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        fontSize: '12px',
+                        color: '#64748B',
+                        marginTop: '6px',
+                      }}
+                    >
+                      <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                        <IonIcon icon={timeOutline} />
+                        {poolOpen ? `Sisa ${poolDaysLeft} hari` : 'Penggalangan ditutup'}
+                      </span>
+                      <span>Sisa {poolProgress.remainingPoints.toLocaleString('id-ID')} Poin</span>
                     </div>
                   </div>
+
+                  {poolProgress.isAchieved && (
+                    <div
+                      style={{
+                        marginTop: '12px',
+                        background: '#EFF6FF',
+                        border: '1px solid #BFDBFE',
+                        borderRadius: '12px',
+                        padding: '10px 12px',
+                        fontSize: '12px',
+                        color: '#1E40AF',
+                        display: 'flex',
+                        gap: '8px',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <IonIcon icon={checkmarkCircleOutline} style={{ fontSize: '18px' }} />
+                      <span>
+                        Target tercapai! {poolProgress.packageTarget} paket sembako siap disalurkan bulan ini.
+                      </span>
+                    </div>
+                  )}
 
                   {/* Donate Quick Buttons */}
                   <div style={{ marginTop: '16px' }}>
@@ -469,7 +572,7 @@ const Redeem: React.FC = () => {
                         fill="outline"
                         color="danger"
                         onClick={() => handleDonate(100)}
-                        disabled={currentUser.points < 100}
+                        disabled={!poolOpen || currentUser.points < 100}
                         style={{ '--border-radius': '10px', minHeight: '44px', fontWeight: '700' }}
                       >
                         100 Poin
@@ -478,7 +581,7 @@ const Redeem: React.FC = () => {
                         fill="outline"
                         color="danger"
                         onClick={() => handleDonate(500)}
-                        disabled={currentUser.points < 500}
+                        disabled={!poolOpen || currentUser.points < 500}
                         style={{ '--border-radius': '10px', minHeight: '44px', fontWeight: '700' }}
                       >
                         500 Poin
@@ -486,23 +589,157 @@ const Redeem: React.FC = () => {
                       <IonButton
                         color="danger"
                         onClick={() => handleDonate(1000)}
-                        disabled={currentUser.points < 100}
+                        disabled={!poolOpen || currentUser.points < 1000}
                         style={{ '--border-radius': '10px', minHeight: '44px', fontWeight: '700' }}
                       >
                         1.000 Poin
                       </IonButton>
                     </div>
+
+                    {/* Nominal bebas */}
+                    <div style={{ display: 'flex', gap: '8px', marginTop: '10px' }}>
+                      <IonInput
+                        type="number"
+                        inputMode="numeric"
+                        min={MIN_DONATION_POINTS}
+                        placeholder={`Jumlah lain (min. ${MIN_DONATION_POINTS})`}
+                        value={customAmount}
+                        onIonInput={(e) => setCustomAmount(String(e.detail.value ?? ''))}
+                        style={
+                          {
+                            '--background': '#F8FAFC',
+                            '--border-radius': '10px',
+                            '--padding-start': '12px',
+                            border: '1px solid #E2E8F0',
+                            borderRadius: '10px',
+                            minHeight: '44px',
+                          } as React.CSSProperties
+                        }
+                      />
+                      <IonButton
+                        color="danger"
+                        disabled={!poolOpen}
+                        onClick={handleCustomDonate}
+                        style={{ '--border-radius': '10px', minHeight: '44px', fontWeight: '700' }}
+                      >
+                        Sedekah
+                      </IonButton>
+                    </div>
+
                     <div style={{ textAlign: 'center', marginTop: '8px' }}>
                       <span style={{ fontSize: '12px', color: '#64748B' }}>
                         Saldo Poin Anda saat ini: <strong>{currentUser.points.toLocaleString('id-ID')} Poin</strong>
                       </span>
                     </div>
                   </div>
+
+                  {/* Peringkat donatur */}
+                  <div style={{ marginTop: '18px' }}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        fontSize: '14px',
+                        fontWeight: '700',
+                        color: '#1E293B',
+                        marginBottom: '8px',
+                      }}
+                    >
+                      <IonIcon icon={podiumOutline} style={{ color: '#D97706' }} />
+                      Donatur Teratas
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                      {donorRanking.slice(0, 5).map((donor, index) => (
+                        <div
+                          key={donor.id}
+                          style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            background: '#F8FAFC',
+                            borderRadius: '10px',
+                            padding: '8px 10px',
+                            fontSize: '12px',
+                          }}
+                        >
+                          <span
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '8px',
+                              color: '#1E293B',
+                              fontWeight: '600',
+                            }}
+                          >
+                            <span
+                              style={{
+                                width: '20px',
+                                height: '20px',
+                                borderRadius: '50%',
+                                background: index === 0 ? '#FEF3C7' : '#E2E8F0',
+                                color: index === 0 ? '#B45309' : '#475569',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                fontWeight: '800',
+                                fontSize: '11px',
+                              }}
+                            >
+                              {index + 1}
+                            </span>
+                            {donor.name} <span style={{ color: '#94A3B8' }}>RT {donor.rt}</span>
+                          </span>
+                          <span style={{ color: '#DC2626', fontWeight: '800' }}>
+                            {donor.totalPoints.toLocaleString('id-ID')} poin
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Kontribusi per RT */}
+                  <div style={{ marginTop: '16px' }}>
+                    <div
+                      style={{
+                        fontSize: '14px',
+                        fontWeight: '700',
+                        color: '#1E293B',
+                        marginBottom: '8px',
+                      }}
+                    >
+                      Kontribusi per RT
+                    </div>
+                    {rtContribution.map((rt) => (
+                      <div key={rt.rt} style={{ marginBottom: '8px' }}>
+                        <div
+                          style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            fontSize: '12px',
+                            color: '#475569',
+                            marginBottom: '3px',
+                          }}
+                        >
+                          <span>
+                            RT {rt.rt} · {rt.donorCount} donatur
+                          </span>
+                          <span style={{ fontWeight: '700' }}>
+                            {rt.totalPoints.toLocaleString('id-ID')} poin ({rt.sharePercent}%)
+                          </span>
+                        </div>
+                        <IonProgressBar
+                          value={rt.sharePercent / 100}
+                          color="warning"
+                          style={{ height: '6px', borderRadius: '3px' }}
+                        />
+                      </div>
+                    ))}
+                  </div>
                 </IonCardContent>
               </IonCard>
             </div>
           )}
-
         </IonGrid>
 
         {/* MODAL PICKUP / VOUCHER CODE */}

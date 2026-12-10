@@ -1,14 +1,17 @@
-import {
+import type {
   ActivityItem,
-  BatchSale,
   BottleCategory,
   CommunityPool,
   HuntingSpot,
   PickupRequest,
+  PoolDonation,
+  PoolDonor,
+  PoolRtBreakdown,
   RWLedger,
   SembakoItem,
   UserProfile,
 } from '../types';
+import { BatchSale } from '../types';
 
 export const INITIAL_USERS: Record<string, UserProfile> = {
   warga: {
@@ -293,14 +296,88 @@ export const INITIAL_WARUNG_VOUCHERS: SembakoItem[] = [
   },
 ];
 
+/** Seed donatur pool komunitas — total 14.200 poin dari 19 warga. */
+const POOL_DONOR_SEEDS: Pick<PoolDonor, 'name' | 'rt' | 'totalPoints' | 'donationCount'>[] = [
+  { name: 'Siti Aminah', rt: '05', totalPoints: 2500, donationCount: 4 },
+  { name: 'Budi Santoso', rt: '04', totalPoints: 1800, donationCount: 3 },
+  { name: 'Dewi Lestari', rt: '01', totalPoints: 1500, donationCount: 2 },
+  { name: 'Ahmad Fauzi', rt: '03', totalPoints: 1200, donationCount: 2 },
+  { name: 'Rina Wulandari', rt: '02', totalPoints: 1000, donationCount: 2 },
+  { name: 'Joko Prasetyo', rt: '05', totalPoints: 900, donationCount: 2 },
+  { name: 'Sri Mulyani', rt: '04', totalPoints: 800, donationCount: 1 },
+  { name: 'Hendra Gunawan', rt: '01', totalPoints: 700, donationCount: 1 },
+  { name: 'Nur Aisyah', rt: '03', totalPoints: 600, donationCount: 1 },
+  { name: 'Agus Setiawan', rt: '02', totalPoints: 500, donationCount: 1 },
+  { name: 'Hj. Marfuah', rt: '05', totalPoints: 500, donationCount: 1 },
+  { name: 'Fitri Handayani', rt: '05', totalPoints: 450, donationCount: 1 },
+  { name: 'Bayu Nugroho', rt: '04', totalPoints: 400, donationCount: 1 },
+  { name: 'Lestari Puspita', rt: '01', totalPoints: 350, donationCount: 1 },
+  { name: 'Ratna Sari', rt: '03', totalPoints: 300, donationCount: 1 },
+  { name: 'Slamet Riyadi', rt: '02', totalPoints: 250, donationCount: 1 },
+  { name: 'Wulan Dari', rt: '05', totalPoints: 200, donationCount: 1 },
+  { name: 'Eko Purnomo', rt: '04', totalPoints: 150, donationCount: 1 },
+  { name: 'Putri Ayu', rt: '01', totalPoints: 100, donationCount: 1 },
+];
+
+const buildPoolDonors = (): PoolDonor[] =>
+  POOL_DONOR_SEEDS.map((seed, index) => ({
+    id: `pool-donor-${index + 1}`,
+    userId: `pool-user-${index + 1}`,
+    name: seed.name,
+    rt: seed.rt,
+    totalPoints: seed.totalPoints,
+    donationCount: seed.donationCount,
+    lastDonatedAt: `2026-12-${String(((index * 2) % 27) + 1).padStart(2, '0')}T09:00:00.000Z`,
+  }));
+
+const buildPoolHistory = (donors: PoolDonor[]): PoolDonation[] =>
+  donors
+    .flatMap((donor, donorIndex) => {
+      const base = Math.floor(donor.totalPoints / donor.donationCount);
+      const remainder = donor.totalPoints - base * donor.donationCount;
+      return Array.from({ length: donor.donationCount }, (_, part) => ({
+        id: `pool-donation-${donorIndex + 1}-${part + 1}`,
+        poolId: 'pool-rw05',
+        userId: donor.userId,
+        userName: donor.name,
+        rt: donor.rt,
+        points: part === 0 ? base + remainder : base,
+        createdAt: `2026-12-${String(((donorIndex * 2 + part) % 27) + 1).padStart(2, '0')}T09:00:00.000Z`,
+      }));
+    })
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+const buildRtBreakdown = (donors: PoolDonor[]): PoolRtBreakdown[] => {
+  const byRt = new Map<string, PoolRtBreakdown>();
+  donors.forEach((donor) => {
+    const current = byRt.get(donor.rt) || { rt: donor.rt, donorCount: 0, totalPoints: 0 };
+    byRt.set(donor.rt, {
+      rt: donor.rt,
+      donorCount: current.donorCount + 1,
+      totalPoints: current.totalPoints + donor.totalPoints,
+    });
+  });
+  return Array.from(byRt.values()).sort((a, b) => a.rt.localeCompare(b.rt));
+};
+
+const POOL_DONORS = buildPoolDonors();
+
 export const INITIAL_COMMUNITY_POOL: CommunityPool = {
   id: 'pool-rw05',
   title: 'Paket Sembako Lansia & Warga Prasejahtera RW 05',
   description:
     'Sedekahkan poin botolmu untuk membelikan paket beras & minyak bagi 20 lansia dan keluarga prasejahtera di lingkungan RW 05 bulan ini.',
+  period: '2026-12',
+  deadline: '2026-12-31',
+  status: 'aktif',
   targetPoints: 20000,
-  collectedPoints: 14200,
-  donorCount: 38,
+  collectedPoints: POOL_DONORS.reduce((total, donor) => total + donor.totalPoints, 0),
+  donorCount: POOL_DONORS.length,
+  packageTarget: 20,
+  pointsPerPackage: 1000,
+  rtBreakdown: buildRtBreakdown(POOL_DONORS),
+  donors: POOL_DONORS,
+  history: buildPoolHistory(POOL_DONORS),
 };
 
 export const INITIAL_LEDGER: RWLedger = {

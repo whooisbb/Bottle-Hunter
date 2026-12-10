@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+
 import {
   BOTTLE_CATEGORIES,
   INITIAL_ACTIVITIES,
@@ -9,15 +10,35 @@ import {
   INITIAL_USERS,
   INITIAL_WARUNG_VOUCHERS,
 } from '../data/mockData';
-import {
+import type {
   ActivityItem,
   CommunityPool,
   PickupRequest,
+  PoolDonor,
+  PoolRtBreakdown,
   RWLedger,
   SembakoItem,
   UserProfile,
   UserRole,
 } from '../types';
+import type { CreatePoolInput } from '../utils/poolLedger';
+import { applyDonation, closePool, createPool as buildPool, normalizePool } from '../utils/poolLedger';
+import type { PoolProgress, PoolStatusLabel } from '../utils/poolSelectors';
+import { getDaysLeft, getDonorRanking, getPoolProgress, getPoolStatusLabel } from '../utils/poolSelectors';
+
+const POOL_STORAGE_KEY = 'bh_pool_v2';
+const LEGACY_POOL_STORAGE_KEY = 'bh_pool';
+
+const loadCommunityPool = (): CommunityPool => {
+  if (typeof localStorage === 'undefined') return INITIAL_COMMUNITY_POOL;
+  const saved = localStorage.getItem(POOL_STORAGE_KEY) ?? localStorage.getItem(LEGACY_POOL_STORAGE_KEY);
+  if (!saved) return INITIAL_COMMUNITY_POOL;
+  try {
+    return normalizePool(JSON.parse(saved), INITIAL_COMMUNITY_POOL);
+  } catch {
+    return INITIAL_COMMUNITY_POOL;
+  }
+};
 
 export interface ActiveVoucherModal {
   code: string;
@@ -40,19 +61,23 @@ interface AppContextType {
   loginAsRole: (role: UserRole) => void;
   loginWithPhonePin: (phone: string, pin: string) => boolean;
   logout: () => void;
-  addPickupRequest: (
-    sackSize: '1 Karung Kecil' | '1 Karung Besar',
-    note?: string
-  ) => void;
+  addPickupRequest: (sackSize: '1 Karung Kecil' | '1 Karung Besar', note?: string) => void;
   completePickupRequest: (id: string) => void;
   recordDeposit: (
     targetUserId: string,
     categoryId: string,
     weightKg: number,
-    isCleanAndFlattened: boolean
+    isCleanAndFlattened: boolean,
   ) => { pointsEarned: number; bonusPoints: number };
   redeemItem: (item: SembakoItem) => { success: boolean; message: string; voucherCode?: string };
   donatePoints: (amount: number) => { success: boolean; message: string };
+  poolProgress: PoolProgress;
+  poolStatusLabel: PoolStatusLabel;
+  poolDaysLeft: number;
+  donorRanking: PoolDonor[];
+  rtContribution: (PoolRtBreakdown & { sharePercent: number })[];
+  createCommunityPool: (input: CreatePoolInput) => CommunityPool;
+  closeCommunityPool: () => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -88,10 +113,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return saved ? JSON.parse(saved) : INITIAL_WARUNG_VOUCHERS;
   });
 
-  const [communityPool, setCommunityPool] = useState<CommunityPool>(() => {
-    const saved = localStorage.getItem('bh_pool');
-    return saved ? JSON.parse(saved) : INITIAL_COMMUNITY_POOL;
-  });
+  const [communityPool, setCommunityPool] = useState<CommunityPool>(loadCommunityPool);
 
   const [ledger, setLedger] = useState<RWLedger>(() => {
     const saved = localStorage.getItem('bh_ledger');
@@ -125,7 +147,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [warungVouchers]);
 
   useEffect(() => {
-    localStorage.setItem('bh_pool', JSON.stringify(communityPool));
+    localStorage.setItem(POOL_STORAGE_KEY, JSON.stringify(communityPool));
   }, [communityPool]);
 
   useEffect(() => {
@@ -156,10 +178,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setCurrentRole('warga');
   };
 
-  const addPickupRequest = (
-    sackSize: '1 Karung Kecil' | '1 Karung Besar',
-    note?: string
-  ) => {
+  const addPickupRequest = (sackSize: '1 Karung Kecil' | '1 Karung Besar', note?: string) => {
     const newReq: PickupRequest = {
       id: `req-${Date.now()}`,
       residentId: currentUser.id,
@@ -175,19 +194,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const completePickupRequest = (id: string) => {
-    setPickupRequests((prev) =>
-      prev.map((req) => (req.id === id ? { ...req, status: 'Selesai' } : req))
-    );
+    setPickupRequests((prev) => prev.map((req) => (req.id === id ? { ...req, status: 'Selesai' } : req)));
   };
 
-  const recordDeposit = (
-    targetUserId: string,
-    categoryId: string,
-    weightKg: number,
-    isCleanAndFlattened: boolean
-  ) => {
-    const category =
-      BOTTLE_CATEGORIES.find((c) => c.id === categoryId) || BOTTLE_CATEGORIES[0];
+  const recordDeposit = (targetUserId: string, categoryId: string, weightKg: number, isCleanAndFlattened: boolean) => {
+    const category = BOTTLE_CATEGORIES.find((c) => c.id === categoryId) || BOTTLE_CATEGORIES[0];
     const basePoints = Math.round(category.pointsPerKg * weightKg);
     const bonusMultiplier = isCleanAndFlattened ? 0.2 : 0;
     const bonusPoints = Math.round(basePoints * bonusMultiplier);
@@ -229,14 +240,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return { pointsEarned: totalPointsEarned, bonusPoints };
   };
 
-  const redeemItem = (
-    item: SembakoItem
-  ): { success: boolean; message: string; voucherCode?: string } => {
+  const redeemItem = (item: SembakoItem): { success: boolean; message: string; voucherCode?: string } => {
     if (currentUser.points < item.pointsCost) {
       return {
         success: false,
         message: `Poin tidak mencukupi. Anda butuh ${item.pointsCost.toLocaleString(
-          'id-ID'
+          'id-ID',
         )} poin, saldo Anda ${currentUser.points.toLocaleString('id-ID')} poin.`,
       };
     }
@@ -258,18 +267,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     // Decrease stock
     if (item.category === 'sembako') {
-      setSembakoItems((prev) =>
-        prev.map((i) => (i.id === item.id ? { ...i, stock: i.stock - 1 } : i))
-      );
+      setSembakoItems((prev) => prev.map((i) => (i.id === item.id ? { ...i, stock: i.stock - 1 } : i)));
     } else {
-      setWarungVouchers((prev) =>
-        prev.map((i) => (i.id === item.id ? { ...i, stock: i.stock - 1 } : i))
-      );
+      setWarungVouchers((prev) => prev.map((i) => (i.id === item.id ? { ...i, stock: i.stock - 1 } : i)));
     }
 
-    const voucherCode = `BH-${Math.floor(1000 + Math.random() * 9000)}-${Date.now()
-      .toString()
-      .slice(-4)}`;
+    const voucherCode = `BH-${Math.floor(1000 + Math.random() * 9000)}-${Date.now().toString().slice(-4)}`;
 
     const newActivity: ActivityItem = {
       id: `act-${Date.now()}`,
@@ -304,11 +307,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const donatePoints = (amount: number): { success: boolean; message: string } => {
-    if (currentUser.points < amount) {
-      return {
-        success: false,
-        message: `Poin tidak mencukupi untuk sedekah ${amount.toLocaleString('id-ID')} poin.`,
-      };
+    const outcome = applyDonation(
+      communityPool,
+      {
+        userId: currentUser.id,
+        name: currentUser.name,
+        rt: currentUser.rt,
+        availablePoints: currentUser.points,
+      },
+      amount,
+    );
+
+    if (!outcome.ok) {
+      return { success: false, message: outcome.message };
     }
 
     setUsers((prev) => ({
@@ -319,30 +330,44 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       },
     }));
 
-    setCommunityPool((prev) => ({
-      ...prev,
-      collectedPoints: prev.collectedPoints + amount,
-      donorCount: prev.donorCount + 1,
-    }));
+    setCommunityPool(outcome.pool);
 
     const newActivity: ActivityItem = {
       id: `act-${Date.now()}`,
       type: 'donation',
       title: `Sedekah ${amount.toLocaleString('id-ID')} Poin`,
-      description: 'Program Sembako Lansia & Warga Prasejahtera RW 05',
+      description: outcome.pool.title,
       points: -amount,
       date: 'Baru saja',
       status: 'Berhasil',
     };
     setActivities((prev) => [newActivity, ...prev]);
 
-    return {
-      success: true,
-      message: `Terima kasih! Sedekah ${amount.toLocaleString(
-        'id-ID'
-      )} poin berhasil disalurkan ke kas solidaritas warga.`,
-    };
+    return { success: true, message: outcome.message };
   };
+
+  const createCommunityPool = (input: CreatePoolInput): CommunityPool => {
+    const nextPool = buildPool(input);
+    setCommunityPool(nextPool);
+    return nextPool;
+  };
+
+  const closeCommunityPool = () => {
+    setCommunityPool((prev) => closePool(prev));
+  };
+
+  const poolProgress = useMemo(() => getPoolProgress(communityPool), [communityPool]);
+  const poolStatusLabel = useMemo(() => getPoolStatusLabel(communityPool), [communityPool]);
+  const poolDaysLeft = useMemo(() => getDaysLeft(communityPool), [communityPool]);
+  const donorRanking = useMemo(() => getDonorRanking(communityPool), [communityPool]);
+  const rtContribution = useMemo(
+    () =>
+      communityPool.rtBreakdown.map((item) => {
+        const total = communityPool.rtBreakdown.reduce((sum, rt) => sum + rt.totalPoints, 0) || 1;
+        return { ...item, sharePercent: Math.round((item.totalPoints / total) * 100) };
+      }),
+    [communityPool],
+  );
 
   return (
     <AppContext.Provider
@@ -366,6 +391,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         recordDeposit,
         redeemItem,
         donatePoints,
+        poolProgress,
+        poolStatusLabel,
+        poolDaysLeft,
+        donorRanking,
+        rtContribution,
+        createCommunityPool,
+        closeCommunityPool,
       }}
     >
       {children}
