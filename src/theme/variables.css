@@ -105,24 +105,32 @@ ion-card {
   background: #ffffff;
 }
 
-/* Tab Bar gaptek-friendly */
+/* Tab Bar gaptek-friendly & mobile safe */
 ion-tab-bar {
   --background: #ffffff;
   --border: 1px solid #e2e8f0;
   height: 64px;
-  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.04);
+  min-height: 64px;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  box-shadow: 0 -3px 12px rgba(0, 0, 0, 0.08);
+  border-top: 1px solid #e2e8f0;
+  contain: none !important;
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
 }
 
 ion-tab-button {
   --color: #64748b;
   --color-selected: #16a34a;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 0;
 }
 
 ion-tab-button ion-icon {
   font-size: 24px;
-  margin-bottom: 3px;
+  margin-bottom: 2px;
 }
 
 /* Large Input targets */

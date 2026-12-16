@@ -10,37 +10,45 @@ import {
   IonGrid,
   IonHeader,
   IonIcon,
-  IonItem,
-  IonLabel,
-  IonList,
   IonPage,
   IonProgressBar,
   IonRow,
+  IonSelect,
+  IonSelectOption,
   IonText,
   IonToolbar,
 } from '@ionic/react';
 import {
+  calendarOutline,
   cashOutline,
-  checkmarkDoneCircleOutline,
-  cubeOutline,
   documentTextOutline,
   earthOutline,
-  leafOutline,
-  peopleOutline,
   pieChartOutline,
   scaleOutline,
   shieldCheckmarkOutline,
 } from 'ionicons/icons';
-import React from 'react';
+import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 
 const Ledger: React.FC = () => {
-  const { ledger } = useApp();
+  const { monthlyLedgers, selectedMonth, setSelectedMonth, availableMonths } = useApp();
+
+  // Local state or synchronize with app selected month
+  const activeMonthKey = selectedMonth === 'ALL' ? '2026-11' : selectedMonth;
+  const currentLedger = monthlyLedgers[activeMonthKey] || monthlyLedgers['2026-11'];
 
   return (
     <IonPage>
       <IonHeader className="ion-no-border">
-        <IonToolbar style={{ '--background': '#FFFFFF', borderBottom: '1px solid #E2E8F0', padding: '4px 12px' }}>
+        <IonToolbar
+          style={
+            {
+              '--background': '#FFFFFF',
+              borderBottom: '1px solid #E2E8F0',
+              padding: '4px 12px',
+            } as React.CSSProperties
+          }
+        >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <div
@@ -68,16 +76,48 @@ const Ledger: React.FC = () => {
               </div>
             </div>
 
-            <IonBadge color="success" style={{ padding: '6px 10px', borderRadius: '8px' }}>
-              {ledger.month}
-            </IonBadge>
+            {/* Month Filter Dropdown */}
+            <div
+              style={{
+                background: '#F1F5F9',
+                borderRadius: '10px',
+                border: '1px solid #CBD5E1',
+                padding: '2px 8px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '4px',
+              }}
+            >
+              <IonIcon icon={calendarOutline} style={{ color: '#16A34A', fontSize: '16px' }} />
+              <IonSelect
+                value={activeMonthKey}
+                interface="popover"
+                onIonChange={(e) => setSelectedMonth(e.detail.value)}
+                style={
+                  {
+                    fontSize: '12px',
+                    fontWeight: '700',
+                    color: '#1E293B',
+                    '--padding-start': '2px',
+                    '--padding-end': '2px',
+                  } as React.CSSProperties
+                }
+              >
+                {availableMonths
+                  .filter((m) => m.key !== 'ALL')
+                  .map((opt) => (
+                    <IonSelectOption key={opt.key} value={opt.key}>
+                      {opt.label}
+                    </IonSelectOption>
+                  ))}
+              </IonSelect>
+            </div>
           </div>
         </IonToolbar>
       </IonHeader>
 
-      <IonContent fullscreen style={{ '--background': '#F8FAFC' }}>
+      <IonContent fullscreen style={{ '--background': '#F8FAFC' } as React.CSSProperties}>
         <IonGrid style={{ maxWidth: '640px', margin: '0 auto', padding: '12px 10px 40px' }}>
-
           {/* Educational Banner: Circular Economy */}
           <div
             style={{
@@ -96,8 +136,27 @@ const Ledger: React.FC = () => {
               </span>
             </div>
             <p style={{ fontSize: '13px', margin: 0, opacity: 0.95, lineHeight: 1.4 }}>
-              Setiap botol yang warga kumpulkan dijual secara transparan ke pabrik daur ulang mitra RW. Seluruh dana kembali 100% untuk kesejahteraan warga dan operasional lingkungan!
+              Setiap botol yang warga kumpulkan dijual secara transparan ke pabrik daur ulang mitra
+              RW. Seluruh dana kembali 100% untuk kesejahteraan warga dan operasional lingkungan!
             </p>
+          </div>
+
+          {/* Month Indicator Banner */}
+          <div
+            style={{
+              background: '#FFFFFF',
+              border: '1px solid #E2E8F0',
+              borderRadius: '12px',
+              padding: '8px 14px',
+              margin: '0 4px 14px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              fontSize: '13px',
+            }}
+          >
+            <span style={{ color: '#64748B', fontWeight: '600' }}>Menampilkan Laporan Bulan:</span>
+            <span style={{ fontWeight: '800', color: '#16A34A' }}>{currentLedger.month}</span>
           </div>
 
           {/* Summary Metrics Cards */}
@@ -127,10 +186,10 @@ const Ledger: React.FC = () => {
                         letterSpacing: '-0.5px',
                       }}
                     >
-                      {ledger.totalKgCollected}{' '}
+                      {currentLedger.totalKgCollected}{' '}
                       <span style={{ fontSize: '16px', fontWeight: '600' }}>Kg</span>
                     </div>
-                    <div style={{ fontSize: '11px', color: '#64748B' }}>Bulan {ledger.month}</div>
+                    <div style={{ fontSize: '11px', color: '#64748B' }}>Bulan {currentLedger.month}</div>
                   </div>
                 </IonCol>
 
@@ -157,7 +216,7 @@ const Ledger: React.FC = () => {
                         letterSpacing: '-0.5px',
                       }}
                     >
-                      Rp{ledger.totalRevenue.toLocaleString('id-ID')}
+                      Rp{currentLedger.totalRevenue.toLocaleString('id-ID')}
                     </div>
                     <div style={{ fontSize: '11px', color: '#64748B' }}>Dari Mitra Daur Ulang</div>
                   </div>
@@ -190,10 +249,16 @@ const Ledger: React.FC = () => {
 
             <IonCardContent>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-
                 {/* 70% Sembako */}
                 <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      marginBottom: '4px',
+                    }}
+                  >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                       <span
                         style={{
@@ -209,7 +274,7 @@ const Ledger: React.FC = () => {
                       </span>
                     </div>
                     <span style={{ fontWeight: '800', fontSize: '14px', color: '#16A34A' }}>
-                      Rp{ledger.allocations.sembakoAndPoints.amount.toLocaleString('id-ID')}
+                      Rp{currentLedger.allocations.sembakoAndPoints.amount.toLocaleString('id-ID')}
                     </span>
                   </div>
                   <IonProgressBar
@@ -218,13 +283,20 @@ const Ledger: React.FC = () => {
                     style={{ height: '8px', borderRadius: '4px' }}
                   />
                   <div style={{ fontSize: '12px', color: '#64748B', marginTop: '4px' }}>
-                    {ledger.allocations.sembakoAndPoints.description}
+                    {currentLedger.allocations.sembakoAndPoints.description}
                   </div>
                 </div>
 
                 {/* 20% Insentif Petugas */}
                 <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      marginBottom: '4px',
+                    }}
+                  >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                       <span
                         style={{
@@ -240,7 +312,7 @@ const Ledger: React.FC = () => {
                       </span>
                     </div>
                     <span style={{ fontWeight: '800', fontSize: '14px', color: '#D97706' }}>
-                      Rp{ledger.allocations.officerIncentive.amount.toLocaleString('id-ID')}
+                      Rp{currentLedger.allocations.officerIncentive.amount.toLocaleString('id-ID')}
                     </span>
                   </div>
                   <IonProgressBar
@@ -249,13 +321,20 @@ const Ledger: React.FC = () => {
                     style={{ height: '8px', borderRadius: '4px' }}
                   />
                   <div style={{ fontSize: '12px', color: '#64748B', marginTop: '4px' }}>
-                    {ledger.allocations.officerIncentive.description}
+                    {currentLedger.allocations.officerIncentive.description}
                   </div>
                 </div>
 
                 {/* 10% Operasional RW */}
                 <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      marginBottom: '4px',
+                    }}
+                  >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                       <span
                         style={{
@@ -271,7 +350,7 @@ const Ledger: React.FC = () => {
                       </span>
                     </div>
                     <span style={{ fontWeight: '800', fontSize: '14px', color: '#475569' }}>
-                      Rp{ledger.allocations.operationalRW.amount.toLocaleString('id-ID')}
+                      Rp{currentLedger.allocations.operationalRW.amount.toLocaleString('id-ID')}
                     </span>
                   </div>
                   <IonProgressBar
@@ -280,30 +359,36 @@ const Ledger: React.FC = () => {
                     style={{ height: '8px', borderRadius: '4px' }}
                   />
                   <div style={{ fontSize: '12px', color: '#64748B', marginTop: '4px' }}>
-                    {ledger.allocations.operationalRW.description}
+                    {currentLedger.allocations.operationalRW.description}
                   </div>
                 </div>
-
               </div>
             </IonCardContent>
           </IonCard>
 
           {/* Verified Batch Sales History */}
           <div style={{ margin: '0 4px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                marginBottom: '10px',
+              }}
+            >
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <IonIcon icon={documentTextOutline} style={{ color: '#16A34A', fontSize: '20px' }} />
                 <h3 style={{ fontSize: '17px', fontWeight: '800', color: '#1E293B', margin: 0 }}>
-                  Riwayat Pengiriman ke Pengepul
+                  Riwayat Pengiriman ke Pengepul ({currentLedger.month})
                 </h3>
               </div>
               <span style={{ fontSize: '12px', fontWeight: '700', color: '#16A34A' }}>
-                {ledger.batches.length} Batch Selesai
+                {currentLedger.batches.length} Batch Selesai
               </span>
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              {ledger.batches.map((batch) => (
+              {currentLedger.batches.map((batch) => (
                 <IonCard
                   key={batch.id}
                   style={{
@@ -314,7 +399,13 @@ const Ledger: React.FC = () => {
                   }}
                 >
                   <IonCardContent style={{ padding: '14px 16px' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'flex-start',
+                      }}
+                    >
                       <div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                           <span style={{ fontSize: '15px', fontWeight: '800', color: '#1E293B' }}>
@@ -337,7 +428,14 @@ const Ledger: React.FC = () => {
                             {batch.status}
                           </span>
                         </div>
-                        <div style={{ fontSize: '13px', color: '#475569', marginTop: '4px', fontWeight: '600' }}>
+                        <div
+                          style={{
+                            fontSize: '13px',
+                            color: '#475569',
+                            marginTop: '4px',
+                            fontWeight: '600',
+                          }}
+                        >
                           Mitra: {batch.partnerName}
                         </div>
                         <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>
@@ -364,11 +462,11 @@ const Ledger: React.FC = () => {
           <div style={{ textAlign: 'center', marginTop: '24px', paddingBottom: '20px' }}>
             <IonText color="medium">
               <p style={{ fontSize: '12px', lineHeight: '1.5' }}>
-                Laporan kas ini diperbarui otomatis setiap batch selesai ditimbang dan divalidasi oleh Bendahara & Ketua RW 05.
+                Laporan kas ini diperbarui otomatis setiap batch selesai ditimbang dan divalidasi oleh
+                Bendahara & Ketua RW 05.
               </p>
             </IonText>
           </div>
-
         </IonGrid>
       </IonContent>
     </IonPage>

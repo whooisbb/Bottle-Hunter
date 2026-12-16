@@ -19,6 +19,7 @@ import {
 } from '@ionic/react';
 import {
   checkmarkCircleOutline,
+  homeOutline,
   lockClosedOutline,
   logInOutline,
   peopleOutline,
@@ -39,33 +40,42 @@ const Login: React.FC = () => {
   const [pin, setPin] = useState('123456');
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
+  const [toastColor, setToastColor] = useState('success');
 
   const handleManualLogin = (e: React.FormEvent) => {
     e.preventDefault();
     if (!phone.trim()) {
       setToastMessage('Silakan masukkan nomor HP / WhatsApp Anda');
+      setToastColor('warning');
       setShowToast(true);
       return;
     }
     if (pin.length < 4) {
       setToastMessage('PIN minimal 4 - 6 digit angka');
+      setToastColor('warning');
       setShowToast(true);
       return;
     }
 
-    const success = loginWithPhonePin(phone, pin);
-    if (success) {
-      setToastMessage('Login berhasil! Selamat datang di Bottle Hunter.');
+    const res = loginWithPhonePin(phone, pin);
+    if (res.success && res.user) {
+      setToastMessage(`Login berhasil! Selamat datang, ${res.user.name}`);
+      setToastColor('success');
       setShowToast(true);
       setTimeout(() => {
         navigate('/home');
       }, 350);
+    } else {
+      setToastMessage(res.message || 'Login gagal. Periksa nomor HP dan PIN Anda.');
+      setToastColor('danger');
+      setShowToast(true);
     }
   };
 
   const handleRoleSelect = (role: UserRole, label: string) => {
     loginAsRole(role);
     setToastMessage(`Beralih peran: ${label}`);
+    setToastColor('success');
     setShowToast(true);
     setTimeout(() => {
       navigate('/home');
@@ -138,10 +148,10 @@ const Login: React.FC = () => {
                       color: '#1E293B',
                     }}
                   >
-                    Masuk ke Akun Warga
+                    Masuk ke Akun
                   </IonCardTitle>
                   <IonCardSubtitle style={{ color: '#64748B', fontSize: '14px' }}>
-                    Gunakan Nomor HP dan PIN yang sudah terdaftar di RT Anda
+                    Gunakan Nomor HP dan PIN yang terdaftar di RW/RT Anda
                   </IonCardSubtitle>
                 </IonCardHeader>
 
@@ -161,12 +171,14 @@ const Login: React.FC = () => {
                       </IonLabel>
                       <IonItem
                         lines="none"
-                        style={{
-                          '--background': '#F1F5F9',
-                          '--border-radius': '12px',
-                          '--padding-start': '14px',
-                          border: '1px solid #CBD5E1',
-                        } as React.CSSProperties}
+                        style={
+                          {
+                            '--background': '#F1F5F9',
+                            '--border-radius': '12px',
+                            '--padding-start': '14px',
+                            border: '1px solid #CBD5E1',
+                          } as React.CSSProperties
+                        }
                       >
                         <IonIcon
                           icon={phonePortraitOutline}
@@ -197,12 +209,14 @@ const Login: React.FC = () => {
                       </IonLabel>
                       <IonItem
                         lines="none"
-                        style={{
-                          '--background': '#F1F5F9',
-                          '--border-radius': '12px',
-                          '--padding-start': '14px',
-                          border: '1px solid #CBD5E1',
-                        } as React.CSSProperties}
+                        style={
+                          {
+                            '--background': '#F1F5F9',
+                            '--border-radius': '12px',
+                            '--padding-start': '14px',
+                            border: '1px solid #CBD5E1',
+                          } as React.CSSProperties
+                        }
                       >
                         <IonIcon
                           icon={lockClosedOutline}
@@ -227,7 +241,7 @@ const Login: React.FC = () => {
                           marginBottom: '0',
                         }}
                       >
-                        Lupa PIN? Hubungi Ketua RT atau Petugas Karang Taruna
+                        Lupa PIN? Hubungi Ketua RT atau Administrator RW Anda
                       </p>
                     </div>
 
@@ -249,7 +263,7 @@ const Login: React.FC = () => {
                 </IonCardContent>
               </IonCard>
 
-              {/* Quick Demo Role Switcher */}
+              {/* Quick Demo Role Switcher (4 Roles) */}
               <div
                 style={{
                   background: '#FFFFFF',
@@ -279,20 +293,22 @@ const Login: React.FC = () => {
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                  {/* Warga Button */}
+                  {/* 1. Warga Button */}
                   <IonButton
                     expand="block"
                     fill="outline"
                     color="primary"
                     onClick={() => handleRoleSelect('warga', 'Warga (Ibu Siti - RT 03)')}
-                    style={{
-                      '--border-color': '#16A34A',
-                      '--border-width': '2px',
-                      background: '#F0FDF4',
-                      borderRadius: '12px',
-                      textAlign: 'left',
-                      minHeight: '54px',
-                    } as React.CSSProperties}
+                    style={
+                      {
+                        '--border-color': '#16A34A',
+                        '--border-width': '2px',
+                        background: '#F0FDF4',
+                        borderRadius: '12px',
+                        textAlign: 'left',
+                        minHeight: '54px',
+                      } as React.CSSProperties
+                    }
                   >
                     <div
                       style={{
@@ -309,7 +325,7 @@ const Login: React.FC = () => {
                             1. Masuk sebagai Warga
                           </div>
                           <div style={{ fontSize: '12px', color: '#334155', fontWeight: '500' }}>
-                            Ibu Siti Khadijah (RT 03) • 2.450 Poin
+                            Ibu Siti Khadijah (RT 03) • 2.450 Poin • Tunjukkan QR
                           </div>
                         </div>
                       </div>
@@ -317,20 +333,22 @@ const Login: React.FC = () => {
                     </div>
                   </IonButton>
 
-                  {/* Petugas Button */}
+                  {/* 2. Petugas Button */}
                   <IonButton
                     expand="block"
                     fill="outline"
                     color="warning"
                     onClick={() => handleRoleSelect('petugas', 'Petugas (Karang Taruna)')}
-                    style={{
-                      '--border-color': '#F59E0B',
-                      '--border-width': '2px',
-                      background: '#FFFBEB',
-                      borderRadius: '12px',
-                      textAlign: 'left',
-                      minHeight: '54px',
-                    } as React.CSSProperties}
+                    style={
+                      {
+                        '--border-color': '#F59E0B',
+                        '--border-width': '2px',
+                        background: '#FFFBEB',
+                        borderRadius: '12px',
+                        textAlign: 'left',
+                        minHeight: '54px',
+                      } as React.CSSProperties
+                    }
                   >
                     <div
                       style={{
@@ -347,7 +365,7 @@ const Login: React.FC = () => {
                             2. Masuk sebagai Petugas
                           </div>
                           <div style={{ fontSize: '12px', color: '#334155', fontWeight: '500' }}>
-                            Budi Santoso (Karang Taruna) • Fitur Timbang & Jemput
+                            Budi Santoso (Karang Taruna) • Live QR Scanner & Timbang
                           </div>
                         </div>
                       </div>
@@ -355,20 +373,22 @@ const Login: React.FC = () => {
                     </div>
                   </IonButton>
 
-                  {/* Admin Button */}
+                  {/* 3. Pengurus RT Button */}
                   <IonButton
                     expand="block"
                     fill="outline"
-                    color="dark"
-                    onClick={() => handleRoleSelect('admin', 'Pengurus RW (Admin)')}
-                    style={{
-                      '--border-color': '#334155',
-                      '--border-width': '2px',
-                      background: '#F8FAFC',
-                      borderRadius: '12px',
-                      textAlign: 'left',
-                      minHeight: '54px',
-                    } as React.CSSProperties}
+                    color="primary"
+                    onClick={() => handleRoleSelect('rt', 'Pengurus RT (Pak Hendra - RT 03)')}
+                    style={
+                      {
+                        '--border-color': '#3B82F6',
+                        '--border-width': '2px',
+                        background: '#EFF6FF',
+                        borderRadius: '12px',
+                        textAlign: 'left',
+                        minHeight: '54px',
+                      } as React.CSSProperties
+                    }
                   >
                     <div
                       style={{
@@ -379,17 +399,112 @@ const Login: React.FC = () => {
                       }}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <IonIcon icon={shieldCheckmarkOutline} style={{ fontSize: '22px', color: '#1E293B' }} />
+                        <IonIcon icon={homeOutline} style={{ fontSize: '22px', color: '#2563EB' }} />
                         <div style={{ textAlign: 'left' }}>
-                          <div style={{ fontWeight: '700', color: '#1E293B', fontSize: '15px' }}>
-                            3. Masuk sebagai Pengurus RW
+                          <div style={{ fontWeight: '700', color: '#2563EB', fontSize: '15px' }}>
+                            3. Masuk sebagai Pengurus RT
                           </div>
-                          <div style={{ fontSize: '12px', color: '#475569', fontWeight: '500' }}>
-                            Pak Bambang (Ketua RW) • Transparansi & Kas
+                          <div style={{ fontSize: '12px', color: '#334155', fontWeight: '500' }}>
+                            Pak Hendra Pratama (Ketua RT 03) • Kelola Warga & Reset PIN RT
                           </div>
                         </div>
                       </div>
-                      <span style={{ fontSize: '12px', color: '#1E293B', fontWeight: 'bold' }}>PILIH →</span>
+                      <span style={{ fontSize: '12px', color: '#2563EB', fontWeight: 'bold' }}>PILIH →</span>
+                    </div>
+                  </IonButton>
+
+                  {/* 4. Pengurus RW Button */}
+                  <IonButton
+                    expand="block"
+                    fill="outline"
+                    color="dark"
+                    onClick={() => handleRoleSelect('rw', 'Pengurus RW (Pak Bambang - RW 05)')}
+                    style={
+                      {
+                        '--border-color': '#1E3A8A',
+                        '--border-width': '2px',
+                        background: '#EFF6FF',
+                        borderRadius: '12px',
+                        textAlign: 'left',
+                        minHeight: '54px',
+                      } as React.CSSProperties
+                    }
+                  >
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        width: '100%',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <IonIcon icon={shieldCheckmarkOutline} style={{ fontSize: '22px', color: '#1E3A8A' }} />
+                        <div style={{ textAlign: 'left' }}>
+                          <div style={{ fontWeight: '700', color: '#1E3A8A', fontSize: '15px' }}>
+                            4. Masuk sebagai Pengurus RW
+                          </div>
+                          <div style={{ fontSize: '12px', color: '#334155', fontWeight: '500' }}>
+                            Pak Bambang (Ketua RW 05) • Stok Sembako, Kas RW & Sedekah
+                          </div>
+                        </div>
+                      </div>
+                      <span style={{ fontSize: '12px', color: '#1E3A8A', fontWeight: 'bold' }}>PILIH →</span>
+                    </div>
+                  </IonButton>
+
+                  {/* 5. Operator Sistem (Admin Pusat) */}
+                  <IonButton
+                    expand="block"
+                    fill="outline"
+                    color="dark"
+                    onClick={() => handleRoleSelect('operator', 'Operator Sistem (Admin Pusat)')}
+                    style={
+                      {
+                        '--border-color': '#0F172A',
+                        '--border-width': '2px',
+                        background: '#F8FAFC',
+                        borderRadius: '12px',
+                        textAlign: 'left',
+                        minHeight: '54px',
+                      } as React.CSSProperties
+                    }
+                  >
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        width: '100%',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <div
+                          style={{
+                            width: '26px',
+                            height: '26px',
+                            borderRadius: '6px',
+                            background: '#0F172A',
+                            color: '#FFFFFF',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            fontSize: '14px',
+                            fontWeight: 'bold',
+                          }}
+                        >
+                          ⚙️
+                        </div>
+                        <div style={{ textAlign: 'left' }}>
+                          <div style={{ fontWeight: '700', color: '#0F172A', fontSize: '15px' }}>
+                            5. Masuk sebagai Operator Sistem
+                          </div>
+                          <div style={{ fontSize: '12px', color: '#475569', fontWeight: '500' }}>
+                            Admin Pusat • Audit Log Sistem & Kelola Semua Akun
+                          </div>
+                        </div>
+                      </div>
+                      <span style={{ fontSize: '12px', color: '#0F172A', fontWeight: 'bold' }}>PILIH →</span>
                     </div>
                   </IonButton>
                 </div>
@@ -414,7 +529,7 @@ const Login: React.FC = () => {
           duration={2500}
           position="bottom"
           icon={checkmarkCircleOutline}
-          color="success"
+          color={toastColor}
         />
       </IonContent>
     </IonPage>
