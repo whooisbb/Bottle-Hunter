@@ -60,6 +60,25 @@ import './theme/variables.css';
 setupIonicReact({
   mode: 'md', // Consistent, clean Material Design styling across all devices
 });
+/* Penjaga halaman: hanya peran di daftar `allow` yang boleh membuka halaman */
+interface RoleGuardProps {
+  allow: UserRole[];
+  children: React.ReactElement;
+}
+
+const RoleGuard: React.FC<RoleGuardProps> = ({ allow, children }) => {
+  const { currentRole } = useApp();
+
+  // Belum login -> ke halaman login
+  if (!currentRole) {
+    return <Navigate to="/login" replace />;
+  }
+  // Peran tidak berhak -> kembali ke beranda
+  if (!allow.includes(currentRole)) {
+    return <Navigate to="/home" replace />;
+  }
+  return children;
+};
 
 interface TabConfig {
   tab: string;
@@ -125,19 +144,43 @@ const AppRoutes: React.FC = () => {
   return (
     <IonTabs>
       <IonRouterOutlet>
-        <Route path="/login" element={<Login />} />
-        <Route path="/home" element={<Home />} />
-        <Route path="/setor" element={<Setor />} />
-        <Route path="/redeem" element={<Redeem />} />
-        <Route path="/tukar" element={<Navigate to="/redeem" replace />} />
-        <Route path="/ledger" element={<Ledger />} />
-        <Route path="/manage-accounts" element={<ManageAccounts />} />
-        <Route path="/audit-log" element={<AuditLog />} />
-        <Route path="/kelola-sembako" element={<ManageSembako />} />
-        <Route path="/kelola-drop-point" element={<ManageDropPoints />} />
-        <Route path="/rw-transparency" element={<RWTransparency />} />
-        <Route path="/" element={<Navigate to="/home" replace />} />
-      </IonRouterOutlet>
+  <Route path="/login" element={<Login />} />
+  <Route path="/home" element={<Home />} />
+  <Route
+    path="/setor"
+    element={<RoleGuard allow={['rt', 'petugas', 'warga']}><Setor /></RoleGuard>}
+  />
+  <Route
+    path="/redeem"
+    element={<RoleGuard allow={['rt', 'petugas', 'warga']}><Redeem /></RoleGuard>}
+  />
+  <Route path="/tukar" element={<Navigate to="/redeem" replace />} />
+  <Route
+    path="/ledger"
+    element={<RoleGuard allow={['operator', 'rt', 'petugas', 'warga']}><Ledger /></RoleGuard>}
+  />
+  <Route
+    path="/manage-accounts"
+    element={<RoleGuard allow={['operator', 'rw', 'rt']}><ManageAccounts /></RoleGuard>}
+  />
+  <Route
+    path="/audit-log"
+    element={<RoleGuard allow={['operator']}><AuditLog /></RoleGuard>}
+  />
+  <Route
+    path="/kelola-sembako"
+    element={<RoleGuard allow={['operator', 'rw']}><ManageSembako /></RoleGuard>}
+  />
+  <Route
+    path="/kelola-drop-point"
+    element={<RoleGuard allow={['rw']}><ManageDropPoints /></RoleGuard>}
+  />
+  <Route
+    path="/rw-transparency"
+    element={<RoleGuard allow={['rw']}><RWTransparency /></RoleGuard>}
+  />
+  <Route path="/" element={<Navigate to="/home" replace />} />
+</IonRouterOutlet>
 
       {/* Persistent Bottom Tab Bar (Direct IonTabButton children with NO fragments) */}
       <IonTabBar slot="bottom" id="app-bottom-tab-bar">

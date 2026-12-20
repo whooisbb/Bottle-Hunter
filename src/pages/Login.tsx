@@ -25,6 +25,7 @@ import {
   peopleOutline,
   phonePortraitOutline,
   ribbonOutline,
+  settingsOutline,
   shieldCheckmarkOutline,
 } from 'ionicons/icons';
 import React, { useState } from 'react';
@@ -32,6 +33,72 @@ import { useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import { UserRole } from '../types';
 
+/* Ubah ke false untuk menyembunyikan semua tombol masuk tanpa PIN (mode demo) */
+const SHOW_DEMO_LOGIN = true;
+
+interface DemoRole {
+  role: UserRole;
+  title: string;
+  description: string;
+  toast: string;
+  icon: string;
+  color: string; // warna tombol Ionic
+  accent: string; // warna garis dan teks
+  bg: string; // warna latar tombol
+}
+
+const DEMO_ROLES: DemoRole[] = [
+  {
+    role: 'warga',
+    title: 'Masuk sebagai Warga (Demo)',
+    description: 'Ibu Siti Khadijah (RT 03) • 2.450 Poin • Tunjukkan QR',
+    toast: 'Warga (Ibu Siti - RT 03)',
+    icon: peopleOutline,
+    color: 'primary',
+    accent: '#16A34A',
+    bg: '#F0FDF4',
+  },
+  {
+    role: 'petugas',
+    title: 'Masuk sebagai Petugas (Demo)',
+    description: 'Budi Santoso (Karang Taruna) • Live QR Scanner & Timbang',
+    toast: 'Petugas (Karang Taruna)',
+    icon: ribbonOutline,
+    color: 'warning',
+    accent: '#B45309',
+    bg: '#FFFBEB',
+  },
+  {
+    role: 'rt',
+    title: 'Masuk sebagai Pengurus RT (Demo)',
+    description: 'Pak Hendra Pratama (Ketua RT 03) • Kelola Warga & Reset PIN RT',
+    toast: 'Pengurus RT (Pak Hendra - RT 03)',
+    icon: homeOutline,
+    color: 'primary',
+    accent: '#2563EB',
+    bg: '#EFF6FF',
+  },
+  {
+    role: 'rw',
+    title: 'Masuk sebagai Pengurus RW (Demo)',
+    description: 'Pak Bambang (Ketua RW 05) • Stok Sembako, Kas RW & Sedekah',
+    toast: 'Pengurus RW (Pak Bambang - RW 05)',
+    icon: shieldCheckmarkOutline,
+    color: 'dark',
+    accent: '#1E3A8A',
+    bg: '#EFF6FF',
+  },
+  {
+    role: 'operator',
+    title: 'Masuk sebagai Operator Sistem (Demo)',
+    description: 'Admin Pusat • Audit Log Sistem & Kelola Semua Akun',
+    toast: 'Operator Sistem (Admin Pusat)',
+    icon: settingsOutline,
+    color: 'dark',
+    accent: '#0F172A',
+    bg: '#F8FAFC',
+  },
+];
 const Login: React.FC = () => {
   const { loginAsRole, loginWithPhonePin } = useApp();
   const navigate = useNavigate();
@@ -263,254 +330,75 @@ const Login: React.FC = () => {
                 </IonCardContent>
               </IonCard>
 
-              {/* Quick Demo Role Switcher (4 Roles) */}
-              <div
-                style={{
-                  background: '#FFFFFF',
-                  borderRadius: '20px',
-                  padding: '20px',
-                  border: '1px solid #E2E8F0',
-                  boxShadow: '0 4px 16px rgba(30, 41, 59, 0.04)',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
-                  <span style={{ fontSize: '20px' }}>⚡</span>
-                  <div>
-                    <h3
-                      style={{
-                        fontSize: '16px',
-                        fontWeight: '700',
-                        color: '#1E293B',
-                        margin: 0,
-                      }}
-                    >
-                      Akses Cepat Mode Presentasi & Uji Coba
-                    </h3>
-                    <p style={{ fontSize: '13px', color: '#64748B', margin: 0 }}>
-                      Pilih salah satu peran untuk simulasi instan tanpa ketik PIN
-                    </p>
-                  </div>
+              {/* Akses cepat tanpa PIN (hanya untuk demo dan uji coba) */}
+{SHOW_DEMO_LOGIN && (
+  <div
+    style={{
+      background: '#FFFFFF',
+      borderRadius: '20px',
+      padding: '20px',
+      border: '1px solid #E2E8F0',
+      boxShadow: '0 4px 16px rgba(30, 41, 59, 0.04)',
+    }}
+  >
+    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
+      <span style={{ fontSize: '20px' }}>⚡</span>
+      <div>
+        <h3 style={{ fontSize: '16px', fontWeight: '700', color: '#1E293B', margin: 0 }}>
+          Akses Cepat (Demo)
+        </h3>
+        <p style={{ fontSize: '13px', color: '#64748B', margin: 0 }}>
+          Hanya untuk presentasi dan uji coba. Masuk tanpa PIN.
+        </p>
+      </div>
+    </div>
+
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+      {DEMO_ROLES.map((item) => (
+        <IonButton
+          key={item.role}
+          expand="block"
+          fill="outline"
+          color={item.color}
+          onClick={() => handleRoleSelect(item.role, item.toast)}
+          style={
+            {
+              '--border-color': item.accent,
+              '--border-width': '2px',
+              background: item.bg,
+              borderRadius: '12px',
+              textAlign: 'left',
+              minHeight: '54px',
+            } as React.CSSProperties
+          }
+        >
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              width: '100%',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <IonIcon icon={item.icon} style={{ fontSize: '22px', color: item.accent }} />
+              <div style={{ textAlign: 'left' }}>
+                <div style={{ fontWeight: '700', color: item.accent, fontSize: '15px' }}>
+                  {item.title}
                 </div>
-
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                  {/* 1. Warga Button */}
-                  <IonButton
-                    expand="block"
-                    fill="outline"
-                    color="primary"
-                    onClick={() => handleRoleSelect('warga', 'Warga (Ibu Siti - RT 03)')}
-                    style={
-                      {
-                        '--border-color': '#16A34A',
-                        '--border-width': '2px',
-                        background: '#F0FDF4',
-                        borderRadius: '12px',
-                        textAlign: 'left',
-                        minHeight: '54px',
-                      } as React.CSSProperties
-                    }
-                  >
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        width: '100%',
-                      }}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <IonIcon icon={peopleOutline} style={{ fontSize: '22px', color: '#16A34A' }} />
-                        <div style={{ textAlign: 'left' }}>
-                          <div style={{ fontWeight: '700', color: '#16A34A', fontSize: '15px' }}>
-                            1. Masuk sebagai Warga
-                          </div>
-                          <div style={{ fontSize: '12px', color: '#334155', fontWeight: '500' }}>
-                            Ibu Siti Khadijah (RT 03) • 2.450 Poin • Tunjukkan QR
-                          </div>
-                        </div>
-                      </div>
-                      <span style={{ fontSize: '12px', color: '#16A34A', fontWeight: 'bold' }}>PILIH →</span>
-                    </div>
-                  </IonButton>
-
-                  {/* 2. Petugas Button */}
-                  <IonButton
-                    expand="block"
-                    fill="outline"
-                    color="warning"
-                    onClick={() => handleRoleSelect('petugas', 'Petugas (Karang Taruna)')}
-                    style={
-                      {
-                        '--border-color': '#F59E0B',
-                        '--border-width': '2px',
-                        background: '#FFFBEB',
-                        borderRadius: '12px',
-                        textAlign: 'left',
-                        minHeight: '54px',
-                      } as React.CSSProperties
-                    }
-                  >
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        width: '100%',
-                      }}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <IonIcon icon={ribbonOutline} style={{ fontSize: '22px', color: '#D97706' }} />
-                        <div style={{ textAlign: 'left' }}>
-                          <div style={{ fontWeight: '700', color: '#B45309', fontSize: '15px' }}>
-                            2. Masuk sebagai Petugas
-                          </div>
-                          <div style={{ fontSize: '12px', color: '#334155', fontWeight: '500' }}>
-                            Budi Santoso (Karang Taruna) • Live QR Scanner & Timbang
-                          </div>
-                        </div>
-                      </div>
-                      <span style={{ fontSize: '12px', color: '#B45309', fontWeight: 'bold' }}>PILIH →</span>
-                    </div>
-                  </IonButton>
-
-                  {/* 3. Pengurus RT Button */}
-                  <IonButton
-                    expand="block"
-                    fill="outline"
-                    color="primary"
-                    onClick={() => handleRoleSelect('rt', 'Pengurus RT (Pak Hendra - RT 03)')}
-                    style={
-                      {
-                        '--border-color': '#3B82F6',
-                        '--border-width': '2px',
-                        background: '#EFF6FF',
-                        borderRadius: '12px',
-                        textAlign: 'left',
-                        minHeight: '54px',
-                      } as React.CSSProperties
-                    }
-                  >
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        width: '100%',
-                      }}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <IonIcon icon={homeOutline} style={{ fontSize: '22px', color: '#2563EB' }} />
-                        <div style={{ textAlign: 'left' }}>
-                          <div style={{ fontWeight: '700', color: '#2563EB', fontSize: '15px' }}>
-                            3. Masuk sebagai Pengurus RT
-                          </div>
-                          <div style={{ fontSize: '12px', color: '#334155', fontWeight: '500' }}>
-                            Pak Hendra Pratama (Ketua RT 03) • Kelola Warga & Reset PIN RT
-                          </div>
-                        </div>
-                      </div>
-                      <span style={{ fontSize: '12px', color: '#2563EB', fontWeight: 'bold' }}>PILIH →</span>
-                    </div>
-                  </IonButton>
-
-                  {/* 4. Pengurus RW Button */}
-                  <IonButton
-                    expand="block"
-                    fill="outline"
-                    color="dark"
-                    onClick={() => handleRoleSelect('rw', 'Pengurus RW (Pak Bambang - RW 05)')}
-                    style={
-                      {
-                        '--border-color': '#1E3A8A',
-                        '--border-width': '2px',
-                        background: '#EFF6FF',
-                        borderRadius: '12px',
-                        textAlign: 'left',
-                        minHeight: '54px',
-                      } as React.CSSProperties
-                    }
-                  >
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        width: '100%',
-                      }}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <IonIcon icon={shieldCheckmarkOutline} style={{ fontSize: '22px', color: '#1E3A8A' }} />
-                        <div style={{ textAlign: 'left' }}>
-                          <div style={{ fontWeight: '700', color: '#1E3A8A', fontSize: '15px' }}>
-                            4. Masuk sebagai Pengurus RW
-                          </div>
-                          <div style={{ fontSize: '12px', color: '#334155', fontWeight: '500' }}>
-                            Pak Bambang (Ketua RW 05) • Stok Sembako, Kas RW & Sedekah
-                          </div>
-                        </div>
-                      </div>
-                      <span style={{ fontSize: '12px', color: '#1E3A8A', fontWeight: 'bold' }}>PILIH →</span>
-                    </div>
-                  </IonButton>
-
-                  {/* 5. Operator Sistem (Admin Pusat) */}
-                  <IonButton
-                    expand="block"
-                    fill="outline"
-                    color="dark"
-                    onClick={() => handleRoleSelect('operator', 'Operator Sistem (Admin Pusat)')}
-                    style={
-                      {
-                        '--border-color': '#0F172A',
-                        '--border-width': '2px',
-                        background: '#F8FAFC',
-                        borderRadius: '12px',
-                        textAlign: 'left',
-                        minHeight: '54px',
-                      } as React.CSSProperties
-                    }
-                  >
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        width: '100%',
-                      }}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <div
-                          style={{
-                            width: '26px',
-                            height: '26px',
-                            borderRadius: '6px',
-                            background: '#0F172A',
-                            color: '#FFFFFF',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            fontSize: '14px',
-                            fontWeight: 'bold',
-                          }}
-                        >
-                          ⚙️
-                        </div>
-                        <div style={{ textAlign: 'left' }}>
-                          <div style={{ fontWeight: '700', color: '#0F172A', fontSize: '15px' }}>
-                            5. Masuk sebagai Operator Sistem
-                          </div>
-                          <div style={{ fontSize: '12px', color: '#475569', fontWeight: '500' }}>
-                            Admin Pusat • Audit Log Sistem & Kelola Semua Akun
-                          </div>
-                        </div>
-                      </div>
-                      <span style={{ fontSize: '12px', color: '#0F172A', fontWeight: 'bold' }}>PILIH →</span>
-                    </div>
-                  </IonButton>
+                <div style={{ fontSize: '12px', color: '#334155', fontWeight: '500' }}>
+                  {item.description}
                 </div>
               </div>
-
-              {/* Footer Note */}
+            </div>
+            <span style={{ fontSize: '12px', color: item.accent, fontWeight: 'bold' }}>PILIH →</span>
+          </div>
+        </IonButton>
+      ))}
+    </div>
+  </div>
+)}
+{/* Footer Note */}
               <div style={{ textAlign: 'center', marginTop: '24px', paddingBottom: '30px' }}>
                 <IonText color="medium">
                   <p style={{ fontSize: '13px', margin: 0 }}>
