@@ -27,15 +27,20 @@ import {
   scaleOutline,
   shieldCheckmarkOutline,
 } from 'ionicons/icons';
-import React, { useState } from 'react';
+import React from 'react';
 import { useApp } from '../context/AppContext';
+import { getCurrentMonthKey } from '../types';
 
 const Ledger: React.FC = () => {
   const { monthlyLedgers, selectedMonth, setSelectedMonth, availableMonths } = useApp();
 
   // Local state or synchronize with app selected month
-  const activeMonthKey = selectedMonth === 'ALL' ? '2026-11' : selectedMonth;
-  const currentLedger = monthlyLedgers[activeMonthKey] || monthlyLedgers['2026-11'];
+  const currentMonthKey = getCurrentMonthKey();
+  const activeMonthKey = selectedMonth === 'ALL' ? currentMonthKey : selectedMonth;
+  const currentLedger =
+    monthlyLedgers[activeMonthKey] ||
+    monthlyLedgers[currentMonthKey] ||
+    monthlyLedgers['2026-11'];
 
   return (
     <IonPage>

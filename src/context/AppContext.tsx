@@ -19,6 +19,8 @@ import {
   AVAILABLE_MONTHS,
   BatchSale,
   CommunityPool,
+  getCurrentMonthKey,
+  getCurrentMonthLabel,
   HuntingSpot,
   MonthOption,
   PickupRequest,
@@ -112,6 +114,20 @@ interface AppContextType {
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
+
+const formatTodayLabel = (): string =>
+  new Date().toLocaleDateString('id-ID', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+
+const formatTodayShort = (): string =>
+  new Date().toLocaleDateString('id-ID', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [users, setUsers] = useState<Record<string, UserProfile>>(() => {
@@ -565,8 +581,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       note: note?.trim() || 'Tolong hubungi sebelum tiba.',
       status: 'Menunggu',
       createdAt: 'Baru saja',
-      monthKey: '2026-11',
-      monthLabel: 'November 2026',
+      monthKey: getCurrentMonthKey(),
+      monthLabel: getCurrentMonthLabel(),
     };
     setPickupRequests((prev) => [newReq, ...prev]);
   };
@@ -626,12 +642,41 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setActivities((prev) => [newActivity, ...prev]);
 
     setMonthlyLedgers((prev) => {
-      const nov = prev['2026-11'] || MONTHLY_LEDGERS['2026-11'];
+      const monthKey = getCurrentMonthKey();
+      const monthLabel = getCurrentMonthLabel();
+      const current =
+        prev[monthKey] ||
+        MONTHLY_LEDGERS[monthKey] || {
+          monthKey,
+          month: monthLabel,
+          totalKgCollected: 0,
+          totalRevenue: 0,
+          allocations: {
+            sembakoAndPoints: {
+              percent: 70,
+              amount: 0,
+              description: 'Modal penyediaan stok paket sembako & pencairan poin warga',
+            },
+            officerIncentive: {
+              percent: 20,
+              amount: 0,
+              description: 'Uang bensin & insentif relawan penjemput Karang Taruna RW',
+            },
+            operationalRW: {
+              percent: 10,
+              amount: 0,
+              description: 'Kas lingkungan, pembelian karung baru, timbangan & perawatan',
+            },
+          },
+          batches: [],
+        };
       return {
         ...prev,
-        '2026-11': {
-          ...nov,
-          totalKgCollected: Math.round((nov.totalKgCollected + weightKg) * 10) / 10,
+        [monthKey]: {
+          ...current,
+          monthKey,
+          month: current.month || monthLabel,
+          totalKgCollected: Math.round((current.totalKgCollected + weightKg) * 10) / 10,
         },
       };
     });
@@ -699,8 +744,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           : `Gunakan di ${item.vendorName || 'Warung Mitra RT'}`,
       points: -item.pointsCost,
       date: 'Baru saja',
-      monthKey: '2026-11',
-      monthLabel: 'November 2026',
+      monthKey: getCurrentMonthKey(),
+      monthLabel: getCurrentMonthLabel(),
       status: 'Berhasil',
       residentId: currentUser.id,
       residentName: currentUser.name,
@@ -710,11 +755,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const voucherData: ActiveVoucherModal = {
       code: voucherCode,
       item,
-      date: new Date().toLocaleDateString('id-ID', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-      }),
+      date: formatTodayLabel(),
     };
     setActiveVoucher(voucherData);
 
@@ -758,8 +799,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       description: 'Program Sembako Lansia & Warga Prasejahtera RW 05',
       points: -amount,
       date: 'Baru saja',
-      monthKey: '2026-11',
-      monthLabel: 'November 2026',
+      monthKey: getCurrentMonthKey(),
+      monthLabel: getCurrentMonthLabel(),
       status: 'Berhasil',
       residentId: currentUser.id,
       residentName: currentUser.name,
@@ -805,10 +846,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const getLedgerForMonth = (monthKey: string): RWLedger => {
-    if (monthKey === 'ALL' || !monthlyLedgers[monthKey]) {
-      return monthlyLedgers['2026-11'] || MONTHLY_LEDGERS['2026-11'];
+    if (monthKey !== 'ALL' && monthlyLedgers[monthKey]) {
+      return monthlyLedgers[monthKey];
     }
-    return monthlyLedgers[monthKey];
+    const currentKey = getCurrentMonthKey();
+    return (
+      monthlyLedgers[currentKey] ||
+      monthlyLedgers['2026-11'] ||
+      MONTHLY_LEDGERS[currentKey] ||
+      MONTHLY_LEDGERS['2026-11']
+    );
   };
 
   // Sembako CRUD

@@ -153,9 +153,36 @@ export interface MonthOption {
   label: string;
 }
 
-export const AVAILABLE_MONTHS: MonthOption[] = [
-  { key: 'ALL', label: 'Semua Bulan' },
-  { key: '2026-11', label: 'November 2026' },
-  { key: '2026-10', label: 'Oktober 2026' },
-  { key: '2026-09', label: 'September 2026' },
-];
+export const formatMonthLabel = (date: Date): string => {
+  const month = date.toLocaleDateString('id-ID', { month: 'long' });
+  return `${month.charAt(0).toUpperCase() + month.slice(1)} ${date.getFullYear()}`;
+};
+
+export const toMonthKey = (date: Date): string => {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  return `${y}-${m}`;
+};
+
+export const getCurrentMonthKey = (): string => toMonthKey(new Date());
+
+export const getCurrentMonthLabel = (): string => formatMonthLabel(new Date());
+
+export const buildAvailableMonths = (baseDate: Date = new Date()): MonthOption[] => {
+  const months: MonthOption[] = [{ key: 'ALL', label: 'Semua Bulan' }];
+  for (let i = 0; i < 4; i += 1) {
+    const d = new Date(baseDate.getFullYear(), baseDate.getMonth() - i, 1);
+    months.push({ key: toMonthKey(d), label: formatMonthLabel(d) });
+  }
+  // Pastikan bulan data historis tetap bisa dipilih.
+  ['2026-11', '2026-10', '2026-09'].forEach((key) => {
+    if (!months.some((m) => m.key === key)) {
+      const [y, mm] = key.split('-').map(Number);
+      const d = new Date(y, mm - 1, 1);
+      months.push({ key, label: formatMonthLabel(d) });
+    }
+  });
+  return months;
+};
+
+export const AVAILABLE_MONTHS: MonthOption[] = buildAvailableMonths();

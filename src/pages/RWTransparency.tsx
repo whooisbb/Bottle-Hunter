@@ -31,7 +31,7 @@ import {
   walletOutline,
 } from 'ionicons/icons';
 import { useApp } from '../context/AppContext';
-import { BatchSale, SedekahDistributionReport } from '../types';
+import { BatchSale, getCurrentMonthKey, getCurrentMonthLabel, SedekahDistributionReport } from '../types';
 
 export const RWTransparency: React.FC = () => {
   const {
@@ -49,8 +49,12 @@ export const RWTransparency: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'ledger' | 'sedekah'>('ledger');
 
   // Month for Ledger
-  const currentMonthKey = selectedMonth === 'ALL' ? '2026-11' : selectedMonth;
-  const currentLedger = monthlyLedgers[currentMonthKey] || monthlyLedgers['2026-11'];
+  const defaultMonthKey = getCurrentMonthKey();
+  const currentMonthKey = selectedMonth === 'ALL' ? defaultMonthKey : selectedMonth;
+  const currentLedger =
+    monthlyLedgers[currentMonthKey] ||
+    monthlyLedgers[defaultMonthKey] ||
+    monthlyLedgers['2026-11'];
 
   // Modal: Batch Sale Add/Edit
   const [isBatchModalOpen, setIsBatchModalOpen] = useState(false);
@@ -64,7 +68,7 @@ export const RWTransparency: React.FC = () => {
 
   // Modal: Sedekah Report
   const [isSedekahModalOpen, setIsSedekahModalOpen] = useState(false);
-  const [sedekahMonthYear, setSedekahMonthYear] = useState('November 2026');
+  const [sedekahMonthYear, setSedekahMonthYear] = useState(getCurrentMonthLabel());
   const [sedekahPoints, setSedekahPoints] = useState<number>(10000);
   const [sedekahBeneficiaries, setSedekahBeneficiaries] = useState<number>(20);
   const [sedekahPackage, setSedekahPackage] = useState(
@@ -937,7 +941,7 @@ export const RWTransparency: React.FC = () => {
                   type="text"
                   value={sedekahMonthYear}
                   onChange={(e) => setSedekahMonthYear(e.target.value)}
-                  placeholder="Contoh: November 2026"
+                  placeholder={`Contoh: ${getCurrentMonthLabel()}`}
                   style={{
                     width: '100%',
                     minHeight: '48px',

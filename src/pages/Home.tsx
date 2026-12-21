@@ -51,7 +51,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
-import { ActivityItem, UserProfile, UserRole } from '../types';
+import { ActivityItem, getCurrentMonthKey, getCurrentMonthLabel, UserProfile, UserRole } from '../types';
 
 export const Home: React.FC = () => {
   const {
@@ -809,7 +809,9 @@ export const Home: React.FC = () => {
   // VIEW 4: RW DASHBOARD
   // ==========================================
   if (currentRole === 'rw') {
-    const novLedger = monthlyLedgers['2026-11'];
+    const currentMonthKey = getCurrentMonthKey();
+    const currentLedger = monthlyLedgers[currentMonthKey] || monthlyLedgers['2026-11'];
+    const currentMonthLabel = getCurrentMonthLabel();
     const totalUsersRW = Object.values(users).length;
 
     return (
@@ -851,9 +853,9 @@ export const Home: React.FC = () => {
               >
                 <div style={{ fontSize: '12px', color: '#64748B', fontWeight: '600' }}>Hasil Penjualan Kas RW</div>
                 <div style={{ fontSize: '18px', fontWeight: '800', color: '#16A34A', marginTop: '2px' }}>
-                  Rp {(novLedger?.totalRevenue || 0).toLocaleString('id-ID')}
+                  Rp {(currentLedger?.totalRevenue || 0).toLocaleString('id-ID')}
                 </div>
-                <div style={{ fontSize: '11px', color: '#94A3B8' }}>Bulan November 2026</div>
+                <div style={{ fontSize: '11px', color: '#94A3B8' }}>Bulan {currentMonthLabel}</div>
               </div>
 
               <div
@@ -866,7 +868,7 @@ export const Home: React.FC = () => {
               >
                 <div style={{ fontSize: '12px', color: '#64748B', fontWeight: '600' }}>Total Timbangan RW</div>
                 <div style={{ fontSize: '18px', fontWeight: '800', color: '#2563EB', marginTop: '2px' }}>
-                  {novLedger?.totalKgCollected || 0} Kg
+                  {currentLedger?.totalKgCollected || 0} Kg
                 </div>
                 <div style={{ fontSize: '11px', color: '#94A3B8' }}>Akumulasi RT 01 - RT 15</div>
               </div>
