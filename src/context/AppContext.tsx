@@ -590,22 +590,25 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const bonusPoints = Math.round(basePoints * bonusMultiplier);
     const totalPointsEarned = basePoints + bonusPoints;
 
-    let targetResidentName = 'Warga RW 05';
+        const targetUser = Object.values(users).find(
+      (u) => u.id === targetUserId || u.qrCodeId === targetUserId
+    );
+    const targetResidentName = targetUser?.name ?? 'Warga RW 05';
+    const residentId = targetUser?.id ?? targetUserId;
 
-    setUsers((prev) => {
-      const updated = { ...prev };
-      const userKey = Object.keys(updated).find(
-        (k) => updated[k].id === targetUserId || updated[k].qrCodeId === targetUserId
-      );
-      if (userKey) {
-        targetResidentName = updated[userKey].name;
-        updated[userKey] = {
-          ...updated[userKey],
-          points: updated[userKey].points + totalPointsEarned,
-        };
-      }
-      return updated;
-    });
+    if (targetUser) {
+      setUsers((prev) => {
+        const updated = { ...prev };
+        const userKey = Object.keys(updated).find((k) => updated[k].id === targetUser.id);
+        if (userKey) {
+          updated[userKey] = {
+            ...updated[userKey],
+            points: updated[userKey].points + totalPointsEarned,
+          };
+        }
+        return updated;
+      });
+    }
 
     const newActivity: ActivityItem = {
       id: `act-${Date.now()}`,
@@ -620,7 +623,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       monthLabel: 'November 2026',
       bonusApplied: isCleanAndFlattened,
       status: 'Berhasil',
-      residentId: targetUserId,
+            residentId,
       residentName: targetResidentName,
     };
     setActivities((prev) => [newActivity, ...prev]);
