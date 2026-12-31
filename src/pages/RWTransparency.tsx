@@ -49,8 +49,10 @@ export const RWTransparency: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'ledger' | 'sedekah'>('ledger');
 
   // Month for Ledger
-  const currentMonthKey = selectedMonth === 'ALL' ? '2026-11' : selectedMonth;
-  const currentLedger = monthlyLedgers[currentMonthKey] || monthlyLedgers['2026-11'];
+  const now = new Date();
+  const computedCurrentMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  const currentMonthKey = selectedMonth === 'ALL' ? computedCurrentMonthKey : selectedMonth;
+  const currentLedger = monthlyLedgers[currentMonthKey] || monthlyLedgers[computedCurrentMonthKey];
 
   // Modal: Batch Sale Add/Edit
   const [isBatchModalOpen, setIsBatchModalOpen] = useState(false);
@@ -59,12 +61,16 @@ export const RWTransparency: React.FC = () => {
   const [partnerName, setPartnerName] = useState('');
   const [batchKg, setBatchKg] = useState<number>(100);
   const [batchRevenue, setBatchRevenue] = useState<number>(400000);
-  const [batchDate, setBatchDate] = useState('21 Nov 2026');
+  const [batchDate, setBatchDate] = useState(
+    new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })
+  );
   const [batchError, setBatchError] = useState('');
 
   // Modal: Sedekah Report
   const [isSedekahModalOpen, setIsSedekahModalOpen] = useState(false);
-  const [sedekahMonthYear, setSedekahMonthYear] = useState('November 2026');
+  const [sedekahMonthYear, setSedekahMonthYear] = useState(
+    new Date().toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })
+  );
   const [sedekahPoints, setSedekahPoints] = useState<number>(10000);
   const [sedekahBeneficiaries, setSedekahBeneficiaries] = useState<number>(20);
   const [sedekahPackage, setSedekahPackage] = useState(

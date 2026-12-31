@@ -155,6 +155,7 @@ export interface MonthOption {
 
 export const AVAILABLE_MONTHS: MonthOption[] = [
   { key: 'ALL', label: 'Semua Bulan' },
+  { key: '2026-12', label: 'Desember 2026' },
   { key: '2026-11', label: 'November 2026' },
   { key: '2026-10', label: 'Oktober 2026' },
   { key: '2026-09', label: 'September 2026' },

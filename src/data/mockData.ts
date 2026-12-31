@@ -649,6 +649,30 @@ export const INITIAL_COMMUNITY_POOL: CommunityPool = {
 };
 
 export const MONTHLY_LEDGERS: Record<string, RWLedger> = {
+  '2026-12': {
+    monthKey: '2026-12',
+    month: 'Desember 2026',
+    totalKgCollected: 0,
+    totalRevenue: 0,
+    allocations: {
+      sembakoAndPoints: {
+        percent: 70,
+        amount: 0,
+        description: 'Modal penyediaan stok paket sembako & pencairan poin warga',
+      },
+      officerIncentive: {
+        percent: 20,
+        amount: 0,
+        description: 'Uang bensin & insentif relawan penjemput Karang Taruna RW',
+      },
+      operationalRW: {
+        percent: 10,
+        amount: 0,
+        description: 'Kas lingkungan, pembelian karung baru, timbangan & perawatan',
+      },
+    },
+    batches: [],
+  },
   '2026-11': {
     monthKey: '2026-11',
     month: 'November 2026',
@@ -822,4 +846,4 @@ export const MONTHLY_LEDGERS: Record<string, RWLedger> = {
   },
 };
 
-export const INITIAL_LEDGER = MONTHLY_LEDGERS['2026-11'];
+export const INITIAL_LEDGER = MONTHLY_LEDGERS['2026-12'];
