@@ -34,8 +34,10 @@ const Ledger: React.FC = () => {
   const { monthlyLedgers, selectedMonth, setSelectedMonth, availableMonths } = useApp();
 
   // Local state or synchronize with app selected month
-  const activeMonthKey = selectedMonth === 'ALL' ? '2026-11' : selectedMonth;
-  const currentLedger = monthlyLedgers[activeMonthKey] || monthlyLedgers['2026-11'];
+  const now = new Date();
+  const currentMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  const activeMonthKey = selectedMonth === 'ALL' ? currentMonthKey : selectedMonth;
+  const currentLedger = monthlyLedgers[activeMonthKey] || monthlyLedgers[currentMonthKey];
 
   return (
     <IonPage>
